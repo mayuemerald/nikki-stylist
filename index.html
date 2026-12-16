@@ -15,7 +15,7 @@ button:hover{border-color:var(--hi)}button[aria-pressed=true],button[aria-select
 .alts{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}.alts button{padding:2px;border-radius:10px;min-height:0}.alts img{width:100%;aspect-ratio:1}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}.it{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;border-radius:14px;padding:10px;text-align:left;min-width:0}.it img{width:100%;aspect-ratio:1;margin-bottom:8px}
 .it[aria-pressed=true]{background:var(--soft);color:var(--ink);border:2px solid var(--hi);padding:9px}.it[aria-pressed=true] .st{color:var(--hi);font-weight:600}.it .nm{font-size:14px}.st{font-size:13px;color:var(--mut)}
-textarea{width:100%;background:var(--bg);font:inherit;color:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}#looks h3{font:600 18px Georgia,serif;margin:0}.oh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:24px 0 12px}.oh h3,.oh label{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.oh input{font:600 18px Georgia,serif;color:inherit;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:44px}#saved .panel .oh{margin-top:0}.card{border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}.card img{width:100%;aspect-ratio:1;margin-bottom:8px}.card .nm{font-size:14px}.warn{background:#4a3a12;color:#ffe3a0;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}.warn ul{margin:0;padding-left:18px}
+textarea{width:100%;background:var(--bg);font:inherit;color:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}.card{display:flex;flex-direction:column}.card>button{margin-top:auto;width:100%}.card>.gap{flex:1;min-height:10px}.sw{grid-column:1/-1;border:2px solid var(--hi);border-radius:14px;padding:14px;min-width:0;outline:0}.sw h4{font:600 17px Georgia,serif;margin:0;flex:1 1 150px}.sw .oh{margin:0 0 8px}.sw .ask{grid-template-columns:minmax(0,1fr) auto;align-items:end;margin:12px 0 0}.sw .grid{margin-top:12px}@media(max-width:600px){.sw .ask{grid-template-columns:1fr}}#looks h3{font:600 18px Georgia,serif;margin:0}.oh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:24px 0 12px}.oh h3,.oh label{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.oh input{font:600 18px Georgia,serif;color:inherit;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:44px}#saved .panel .oh{margin-top:0}.card{border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}.card img{width:100%;aspect-ratio:1;margin-bottom:8px}.card .nm{font-size:14px}.warn{background:#4a3a12;color:#ffe3a0;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}.warn ul{margin:0;padding-left:18px}
 [hidden]{display:none!important}.ask{display:grid;grid-template-columns:2fr 2fr minmax(90px,auto);gap:12px;margin:8px 0 12px}.ask label{font-weight:600;display:grid;gap:4px}.ask input{font:inherit;font-weight:400;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:40px;width:100%;box-sizing:border-box}#keybox{border-top:1px solid var(--line);margin-top:16px}#keybox .ask{grid-template-columns:minmax(0,480px)}button.main{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5}button.lnk{background:none;border:0;padding:8px 0;text-decoration:underline;color:inherit}details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}summary{cursor:pointer;font-weight:600;min-height:28px}@media(max-width:600px){.ask{grid-template-columns:1fr}.ask input{font-size:16px}}#start{border-color:var(--acc)}
 @media(max-width:600px){main{padding:12px}header{padding:10px 12px;gap:8px}h1{font-size:18px}#count{font-size:13px;margin-left:auto}header .row{order:3;width:100%}header .row button{flex:1 1 auto;padding:8px 10px}
 button,select,input[type=search]{min-height:44px}select,input[type=search]{width:100%;font-size:16px}.panel{padding:14px;margin-bottom:16px}
@@ -100,7 +100,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 $('s_imp').onclick=()=>$('imp').onclick();$('s_bak').onclick=()=>$('res').onclick();
 $('bak').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({nikkiBackup:1,exp:[...exp],add:[...add],rem:[...rem],saved:getS()})]));a.download='nikki-wardrobe-backup.json';a.click()};
 // Text file for an AI chat: instructions first, then owned items grouped by outfit. Values that differ from the outfit are noted per item
-function aiText(){const G=new Map();I.filter(own).forEach(x=>{const k=x.f||'';G.has(k)||G.set(k,[]);G.get(k).push(x)});
+function aiText(want){const G=new Map();(want||I.filter(own)).forEach(x=>{const k=x.f||'';G.has(k)||G.set(k,[]);G.get(k).push(x)});
 const info=x=>[stars(x),ST[x.s]||'No style',...x.l.map(l=>D.tags[l]||l)].join(', ');
 const top=a=>{const c={};a.forEach(x=>{const k=info(x);c[k]=(c[k]||0)+1});return Object.keys(c).sort((p,q)=>c[q]-c[p])[0]};
 const slot=(a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t),n=I.filter(own).length;
@@ -111,7 +111,7 @@ const kind=(x,c)=>x.v.some(i=>String(i)[3]===c&&exp.has(i));
 // Palettes open in steps: complete outfit, glow-up, first evolution, second evolution
 const dye=x=>{if(!x.y)return' | no dye data';const p=[full[x.f],false,kind(x,'3'),kind(x,'4')].flatMap((o,i)=>o?x.y[i]:[]).sort((a,b)=>a-b);return(p.length?` | extra dye: ${p.join(',')}`:'')+(x.y[1].length?` | dye after glow-up: ${x.y[1].join(',')}`:'')};
 const part=([f,a])=>{const m=f?top(a):'';return `## ${f||'Loose items'}${m?` (${m})`:''}\n`+a.sort(slot).map(x=>`- ${SL[x.t]}: ${x.n}${look(x,0)}${info(x)===m?'':` (${info(x)})`}${evo(x)}${dye(x)}`).join('\n')};
-return `# My Infinity Nikki wardrobe (${n} items)
+const all=`# My Infinity Nikki wardrobe (${n} items)
 
 ## Instructions for the AI
 You are my stylist for the game Infinity Nikki. This file lists every clothing item I own. When I give you a theme name, for example "Opera Feast", choose an outfit for it from this list.
@@ -154,7 +154,7 @@ Under each outfit name you see its quality, style and tags. An item with its own
 
 # Items I own
 ${[...G].sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])).map(part).join('\n\n')}
-`}
+`;return want?all.slice(all.indexOf('\n## Dyes')+1):all}
 $('ai').onclick=async()=>{if(!I.some(own)){$('msg3').textContent='Load your wardrobe first.';return}
 const f=new File([aiText()],'nikki-wardrobe-for-ai.txt',{type:'text/plain'});
 if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
@@ -179,12 +179,12 @@ g.a.push({...p,dye:row&&cells.length>3?cells[2]:''})}
 return L.filter(y=>y.a.length||y.miss.length)}
 function looks(){const v=$('ans').value;$('wipe').hidden=!v.trim();try{localStorage.nikkiAnswer=v}catch(e){}const L=read(v);
 $('msg4').textContent=!v.trim()?'':L.length?'':'No items found. Copy the whole answer, including the tables.';
-$('lookp').hidden=!L.length;shown=L;$('looks').innerHTML=L.map((g,k)=>`<div class="oh"><h3>${esc(g.t)}</h3>${keepBtn(g,k)}</div>${cards(g)}`).join('');watch($('looks'))}
-let shown=[],cur=null,theme0='';try{theme0=localStorage.nikkiTheme||''}catch(e){}
+$('lookp').hidden=!L.length;const ch=swaps(v);L.forEach((g,k)=>{g.src='L'+k;g.a=g.a.map((y,j)=>({...(ch[k+'.'+j]&&item(ch[k+'.'+j])||y),j}))});shown=L;$('looks').innerHTML=L.map((g,k)=>`<div class="oh"><h3>${esc(g.t)}</h3>${keepBtn(g,k)}</div>${cards(g)}`).join('');watch($('looks'))}
+let shown=[],cur=null,theme0='',wish0='',sw=null;try{theme0=localStorage.nikkiTheme||'';wish0=localStorage.nikkiWish||''}catch(e){}
 function cards(g){const w=[],cnt={},sl={};g.a.forEach(y=>{sl[y.x.t]=(sl[y.x.t]||0)+1;if(y.x.f)cnt[y.x.f]=(cnt[y.x.f]||0)+1;if(!own(y.x))w.push(`${y.n} is not in your wardrobe.`);else if(y.i&&!exp.has(y.x.v[y.i]))w.push(`You do not own the version ${y.n}.`)});
 g.miss.forEach(n=>w.push(`“${n}” is not an item I know.`));for(const s in sl)if(sl[s]>1)w.push(`${sl[s]} items for ${SL[s]}.`);if(sl[8]&&(sl[15]||sl[19]))w.push('A dress together with a top or bottom.');if(g.a.some(y=>pants(y.x))&&g.a.some(y=>y.x.t===11&&y.x.d[0]&&!short(y.x)))w.push('Long trousers hide these long socks.');for(const f in cnt)if(cnt[f]>2)w.push(`${cnt[f]} items from ${f}.`);
 if(g.own)w.splice(0,w.length,...w.filter(m=>/not in your wardrobe|do not own/.test(m)));
-return`${w.length?`<div class="warn"><ul>${w.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}<div class="grid">${g.a.sort((a,b)=>BODY.indexOf(a.x.t)-BODY.indexOf(b.x.t)).map(y=>`<div class="card">${pic(y.x.v[y.i])}<div class="st">${SL[y.x.t]}</div><div class="nm">${esc(y.n)}</div><div class="st">${esc(y.x.f)}</div>${y.dye&&!/^(none|undyed|no|-+|—|–)\.?$/i.test(norm(y.dye))?`<div class="st">Dye: ${esc(y.dye.replace(/\*/g,''))}</div>`:''}</div>`).join('')}</div>`}
+return`${w.length?`<div class="warn"><ul>${w.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}<div class="grid">${g.a.sort((a,b)=>BODY.indexOf(a.x.t)-BODY.indexOf(b.x.t)).map(y=>`<div class="card">${pic(y.x.v[y.i])}<div class="st">${SL[y.x.t]}</div><div class="nm">${esc(y.n)}</div><div class="st">${esc(y.x.f)}</div>${y.dye&&!/^(none|undyed|no|-+|—|–)\.?$/i.test(norm(y.dye))?`<div class="st">Dye: ${esc(y.dye.replace(/\*/g,''))}</div>`:''}<div class="gap"></div><button data-sw="${y.j}" data-src="${esc(g.src)}" aria-label="Change ${SL[y.x.t]}: ${esc(y.n)}">Change</button></div>${sw&&sw.src===g.src&&sw.j===y.j?swHtml():''}`).join('')}</div>`}
 // Saved outfits: [{id,n:name,d:date,a:[[item id,version index,dye]]}]. Read fresh before every change, so two open tabs do not overwrite each other
 const getS=()=>{try{const a=JSON.parse(localStorage.nikkiSaved||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const putS=a=>{try{localStorage.nikkiSaved=JSON.stringify(a);later();return true}catch(e){alert('This browser could not save the outfit.');return false}};
@@ -194,14 +194,14 @@ const keepTxt=on=>on?'✓ Saved':'Save outfit';
 const keepBtn=(g,k)=>g.a.length?`<button data-k="${k}" aria-pressed="${isS(g)}">${keepTxt(isS(g))}</button>`:'';
 const toggle=(g,n,b)=>{const k=sig({a:flat(g)}),a=getS(),on=a.some(o=>sig(o)===k);if(putS(on?a.filter(o=>sig(o)!==k):[{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,d:new Date().toISOString(),a:flat(g)},...a])){b.setAttribute('aria-pressed',!on);b.textContent=keepTxt(!on)}};
 const keepui=()=>{const b=$('keep');b.hidden=!cur?.a.length;if(!b.hidden){const on=isS(cur);b.setAttribute('aria-pressed',on);b.textContent=keepTxt(on)}};
-$('looks').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const g=shown[b.dataset.k],t=g.t.replace(/^\s*(option|outfit|look|idea)\s*#?\d+\s*[:.–—-]*\s*/i,'').trim()||g.t;toggle(g,[theme0,t].filter(Boolean).join(': '),b)};
+$('looks').onclick=e=>{if(swClick(e))return;const b=e.target.closest('button[data-k]');if(!b)return;const g=shown[b.dataset.k],t=g.t.replace(/^\s*(option|outfit|look|idea)\s*#?\d+\s*[:.–—-]*\s*/i,'').trim()||g.t;toggle(g,[theme0,t].filter(Boolean).join(': '),b)};
 $('keep').onclick=()=>toggle(cur,[ST[T.a],T.b>=0?ST[T.b]:'',...T.g.map(k=>D.tags[k])].filter(Boolean).join(', '),$('keep'));
 let gone=null;
-function saved(){const a=getS();$('saved').innerHTML=a.length?a.map(o=>{const g={own:1,miss:[],a:o.a.map(([id,i,dye])=>{const x=by.get(id);return x&&{x,i:x.v[i]?i:0,n:i&&x.e[i-1]||x.n,dye}}).filter(Boolean)};
+function saved(){const a=getS();$('saved').innerHTML=a.length?a.map(o=>{const g={own:1,src:'S'+o.id,miss:[],a:o.a.map((z,j)=>{const y=item(z);return y&&{...y,j}}).filter(Boolean)};
 return`<div class="panel" data-o="${esc(o.id)}"><div class="oh"><label><input type="text" value="${esc(o.n)}" aria-label="Outfit name" autocomplete="off"></label><span class="mut">${esc(new Date(o.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</span><button data-del>Remove</button></div>${cards(g)}</div>`}).join(''):'<div class="panel">No saved outfits yet. Tap Save outfit next to an outfit you like.</div>';watch($('saved'))}
 const said=t=>{$('msg7').textContent=t;$('sundo').hidden=!gone};
-$('saved').onchange=e=>{const i=e.target.closest('[data-o]')?.dataset.o,n=e.target.value.trim();if(!i)return;const a=getS(),o=a.find(o=>o.id===i);if(!o)return;if(!n){e.target.value=o.n;return}o.n=n;gone=null;if(putS(a))said('Name saved.')};
-$('saved').onclick=e=>{if(!e.target.closest('[data-del]'))return;const i=e.target.closest('[data-o]').dataset.o,a=getS(),k=a.findIndex(o=>o.id===i);if(k<0)return;gone=[k,a[k]];a.splice(k,1);if(putS(a)){saved();said(`“${gone[1].n}” removed.`);$('sundo').focus()}};
+$('saved').onchange=e=>{if(e.target.id==='swish')return;const i=e.target.closest('[data-o]')?.dataset.o,n=e.target.value.trim();if(!i)return;const a=getS(),o=a.find(o=>o.id===i);if(!o)return;if(!n){e.target.value=o.n;return}o.n=n;gone=null;if(putS(a))said('Name saved.')};
+$('saved').onclick=e=>{if(swClick(e))return;if(!e.target.closest('[data-del]'))return;const i=e.target.closest('[data-o]').dataset.o,a=getS(),k=a.findIndex(o=>o.id===i);if(k<0)return;gone=[k,a[k]];a.splice(k,1);if(putS(a)){saved();said(`“${gone[1].n}” removed.`);$('sundo').focus()}};
 $('sundo').onclick=()=>{if(!gone)return;const a=getS();a.splice(gone[0],0,gone[1]);if(putS(a)){gone=null;saved();said('Outfit is back.')}};
 // Sync through one unlisted gist on the user's own GitHub. base = what this device last saw online, so only real changes from each side are applied.
 // The wardrobe base is stored together with the wardrobe; the outfit base is nikkiSavedBase
@@ -243,6 +243,56 @@ $('gnow').onclick=()=>sync();$('gk').onkeydown=e=>{if(e.key==='Enter')$('gsave')
 $('goff').onclick=()=>{gkey='';clearTimeout(timer);['nikkiGit','nikkiGist','nikkiSavedBase'].forEach(k=>ls(k,null));base=null;save();synui();gsay('Sync is off on this device. Your outfits and items are still here.')};
 $('s_syn').onclick=()=>{tab(3);$('synp').scrollIntoView({block:'center'});(gkey?$('gnow'):$('gk')).focus({preventScroll:true})};
 document.addEventListener('visibilitychange',()=>{if(gkey&&(document.hidden?dirty():Date.now()-lastSync>15000))sync()});addEventListener('online',()=>sync());
+// Change one item: Gemini gets this outfit and only the owned items for that slot that keep the rules, so the request stays small.
+// Changes to an AI answer are kept in nikkiSwap with a fingerprint of that answer; changes to a saved outfit go into the outfit itself
+const item=([id,i,dye])=>{const x=by.get(id);return x&&{x,i:x.v[i]?i:0,n:i&&x.e[i-1]||x.n,dye:String(dye||'')}};
+const fp=v=>{let h=0;for(const c of v)h=(h*31+c.charCodeAt(0))|0;return v.length+':'+h};
+const swaps=v=>{try{const j=JSON.parse(ls('nikkiSwap')||'{}');return j.f===fp(v)?j.m:{}}catch(e){return{}}};
+const swGet=()=>{if(sw.src[0]==='L'){const g=shown[sw.src.slice(1)];return g&&{g,t:g.t,y:g.a.find(y=>y.j===sw.j)}}const o=getS().find(o=>'S'+o.id===sw.src);if(!o)return null;const a=o.a.map((z,j)=>{const y=item(z);return y&&{...y,j}}).filter(Boolean);return{g:{a},t:o.n,y:a.find(y=>y.j===sw.j)}};
+const swDraw=f=>{sw_src(sw.src);if(f)document.querySelector(f)?.focus({preventScroll:true})},sw_src=s=>s[0]==='L'?looks():saved();
+const swEnd=k=>{if(sw&&(!k||sw.src[0]===k)){sw.ctl?.abort();sw=null}};
+// Everything that may replace y in outfit a
+function fits(a,y,src){const rest=a.filter(z=>z.j!==y.j),n={};rest.forEach(z=>{if(z.x.f)n[z.x.f]=(n[z.x.f]||0)+1});const t=y.x.t,tr=rest.some(z=>pants(z.x)),lg=rest.some(z=>z.x.t===11&&z.x.d[0]&&!short(z.x));
+let c=I.filter(x=>own(x)&&x.t===t&&x.id!==y.x.id&&!(x.f&&n[x.f]>=2)&&!(t===11&&tr&&!short(x))&&!(lg&&pants(x)));
+if(src[0]==='L'&&[0,2,8,15,19].includes(t)){const u=new Set(shown.filter(g=>g.src!==src).flatMap(g=>g.a.map(z=>z.x.id))),d=c.filter(x=>!u.has(x.id));if(d.length>2)c=d}return c}
+const dyed=d=>d&&!/^(none|undyed|no|-+|—|–)\.?$/i.test(norm(d))?d.replace(/\*/g,''):'';
+function swAsk(o,c){const y=o.y,S=SL[y.x.t],L=sw.src[0]==='L';return`You are my stylist for the game Infinity Nikki. I have an outfit and want another item for one slot.
+${L?(theme0?`Theme: "${theme0}".\n`:'')+`Outfit title: "${o.t}".${wish0?`\nWishes for the whole outfit: ${wish0}.`:''}`:`Outfit name (often the theme): "${o.t}".`}
+
+# The outfit now
+${o.g.a.map(z=>`- ${SL[z.x.t]}: ${z.n}${z.x.d[z.i]?` [${z.x.d[z.i]}]`:''}${dyed(z.dye)?` | dyed: ${dyed(z.dye)}`:''}${z.j===y.j?' <- REPLACE THIS ONE':''}`).join('\n')}
+
+# Your task
+Choose ${Math.min(3,c.length)} different alternative${c.length>1?'s':''} for ${S}, best one first. Each must fit the theme and match the rest of the outfit in colour, material and shape.${sw.w?`\nMost important, my wish for this item: ${sw.w}.`:''}
+Use only items under "Items I own", with the exact name. If you choose another version of an item, give only the name of that version. Text in [square brackets] describes how an item looks undyed.
+You may suggest a dye when it makes the item match better, for example "navy, from Stellar Fruit Dream". Only use palettes available for that item, see Dyes. Leave Dye empty when it stays undyed.
+Answer with only this table, with at most 12 words under Why:
+| Item | Dye | Why |
+|---|---|---|
+
+${aiText(c)}`}
+function swRead(text,c){const ok=new Set(c),out=[];for(const l of text.split('\n')){if(!l.includes('|'))continue;const q=l.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim());let k=-1,p=null;
+for(let i=0;i<q.length&&!p;i++){p=(names.get(norm(q[i]))||(i?null:inside(q[i]))||[]).find(z=>ok.has(z.x)&&(!z.i||exp.has(z.x.v[z.i])));if(p)k=i}
+if(p&&!out.some(z=>z.x===p.x))out.push({...p,dye:dyed(q[k+1]||''),why:(q[k+2]||'').replace(/\*/g,'')})}return out.slice(0,3)}
+function swHtml(){const b=!!sw.ctl;return`<div class="sw" id="swbox" tabindex="-1" role="group" aria-label="Change ${SL[sw.t]}"><div class="oh"><h4>Change ${SL[sw.t]}</h4><button data-a="close">Close</button></div><div class="mut" id="swst" role="status" style="overflow-wrap:anywhere">${esc(sw.msg)}</div>${sw.old?'<div class="row" style="margin:8px 0 0"><button data-a="undo">Put the old item back</button></div>':''}${sw.opts.length?`<div class="grid">${sw.opts.map((y,i)=>`<div class="card">${pic(y.x.v[y.i])}<div class="nm">${esc(y.n)}</div><div class="st">${esc(y.x.f)}</div>${y.dye?`<div class="st">Dye: ${esc(y.dye)}</div>`:''}<div class="st">${esc(y.why)}</div><div class="gap"></div><button class="main" data-a="use" data-n="${i}" aria-label="Use ${esc(y.n)}">Use this</button></div>`).join('')}</div>`:''}<div class="ask"><label>What should it be like? (optional)<input type="text" id="swish" value="${esc(sw.w)}" placeholder="Darker, with flowers" autocomplete="off"></label>${b?'<button data-a="stop">Stop</button>':'<button data-a="ask">Ask for others</button>'}</div></div>`}
+async function swGo(){const me=sw,o=swGet();if(!o?.y){swEnd();return}
+if(!key){me.msg='Connect Gemini first, under Style a theme.';$('keybox').hidden=false;swDraw('#swbox');return}
+let c=fits(o.g.a,o.y,me.src);const all=c.length;c=c.filter(x=>!me.seen.has(x.id));if(!c.length&&all){me.seen.clear();c=fits(o.g.a,o.y,me.src)}
+if(!c.length){me.msg=`You own no other ${SL[me.t]} that fits the rules for this outfit.`;swDraw('#swbox');return}
+const ctl2=me.ctl=new AbortController(),t0=Date.now(),text=swAsk(o,c),tick=()=>{if(sw!==me)return;me.msg=`${/busy/.test(phase)?phase:'Gemini is looking for alternatives.'} ${Math.round((Date.now()-t0)/1000)} s`;const e=$('swst');if(e)e.textContent=me.msg};
+me.opts=[];me.old=null;phase='';tick();swDraw('#swbox');$('swbox')?.scrollIntoView({block:'nearest'});const iv=setInterval(tick,1000);
+try{const a=swRead(await gem(text,ctl2.signal),c);if(sw===me){me.opts=a;a.forEach(y=>me.seen.add(y.x.id));me.msg=a.length?'Choose one, or close to keep what you have.':ERR.none}}
+catch(e){me.msg=ctl2.signal.aborted?'Stopped.':(ERR[e.message]||ERR.none)+(e.d?` Details: ${e.d}`:'')}
+finally{clearInterval(iv);me.ctl=null;if(sw===me){const on=document.activeElement?.id==='swish';swDraw(on?'#swish':'#swbox');$('swbox')?.scrollIntoView({block:'nearest'})}}}
+// Put z=[id,version,dye] in the outfit, only if the item there is still the one the panel was opened for
+function swPut(z){const o=swGet();if(!o?.y||o.y.x.id!==sw.id)return false;if(sw.src[0]==='L'){const v=$('ans').value,m={...swaps(v),[sw.src.slice(1)+'.'+sw.j]:z};ls('nikkiSwap',JSON.stringify({f:fp(v),m}))}else{const a=getS(),q=a.find(q=>'S'+q.id===sw.src);q.a[sw.j]=z;if(!putS(a))return false}sw.id=z[0];return[o.y.x.id,o.y.i,o.y.dye||'']}
+function swClick(e){const b=e.target.closest('button');if(!b)return false;
+if(b.dataset.sw!==undefined){const p=sw?.src;swEnd();sw={src:b.dataset.src,j:+b.dataset.sw,w:'',opts:[],seen:new Set(),msg:'',old:null,ctl:null};if(p&&p[0]!==sw.src[0])sw_src(p);const o=swGet();if(!o?.y){swEnd();return true}sw.t=o.y.x.t;sw.id=o.y.x.id;swGo();return true}
+const a=b.dataset.a;if(!a)return false;if(!sw)return true;
+if(a==='close'){const s=sw.src,j=sw.j;swEnd();sw_src(s);document.querySelector(`button[data-src="${CSS.escape(s)}"][data-sw="${j}"]`)?.focus({preventScroll:true})}
+else if(a==='stop')sw.ctl?.abort();else if(a==='ask')swGo();
+else{const z=a==='use'?sw.opts[b.dataset.n]:null,old=swPut(z?[z.x.id,z.i,z.dye]:sw.old);if(!old)sw.msg='This outfit changed in the meantime. Close this and try again.';else{sw.old=z?old:null;sw.msg=z?`Changed to ${z.n}.`:'The old item is back.'}if(z)sw.opts=[];swDraw('#swbox')}return true}
+['looks','saved'].forEach(i=>{$(i).addEventListener('input',e=>{if(e.target.id==='swish'&&sw)sw.w=e.target.value.trim()});$(i).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='swish'&&sw&&!sw.ctl)swGo()})});
 // Ask Gemini straight from the browser. The key lives only in this browser, never in this file or in a backup
 const GM=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'],PAUSE=[5,15,30];let phase='';let key='',ctl=null;try{key=localStorage.nikkiKey||''}catch(e){}
 const keyui=()=>{$('kdel').hidden=!key;if(key)$('keybox').hidden=true};keyui();
@@ -263,10 +313,10 @@ if(!use.length||k>=PAUSE.length)throw Object.assign(Error(use.length?'busy':log.
 $('go').onclick=async()=>{const t=$('th').value.trim();if(!I.some(own)){say('Load your wardrobe first.');return}if(!t){say('Type a theme first.');$('th').focus();return}if(!key){$('keybox').hidden=false;say('Connect Gemini first. You only do this once on this device.');$('key').focus();return}
 const n=+$('many').value,w=$('wish').value.trim(),t0=Date.now();ctl=new AbortController();$('go').disabled=true;$('stop').hidden=false;
 phase='Gemini is choosing your outfits.';const tick=()=>say(`${phase} This can take a few minutes. ${Math.round((Date.now()-t0)/1000)} s`);tick();const iv=setInterval(tick,1000);
-try{const a=await gem(aiText()+`\n\n# My request\nTheme: "${t}". Give exactly ${n} option${n>1?'s':''}.${w?` Extra wishes: ${w}.`:''} Follow all the instructions at the top, including the table format.`,ctl.signal);$('ans').value=a;theme0=t;try{localStorage.nikkiTheme=t}catch(e){}looks();const ok=!$('lookp').hidden;say(ok?`Done: outfits for “${t}”.`:ERR.none);if(ok){$('lookp').scrollIntoView({block:'start'});$('lookp').focus({preventScroll:true})}}
+try{const a=await gem(aiText()+`\n\n# My request\nTheme: "${t}". Give exactly ${n} option${n>1?'s':''}.${w?` Extra wishes: ${w}.`:''} Follow all the instructions at the top, including the table format.`,ctl.signal);$('ans').value=a;theme0=t;wish0=w;try{localStorage.nikkiTheme=t;localStorage.nikkiWish=w}catch(e){}swEnd('L');looks();const ok=!$('lookp').hidden;say(ok?`Done: outfits for “${t}”.`:ERR.none);if(ok){$('lookp').scrollIntoView({block:'start'});$('lookp').focus({preventScroll:true})}}
 catch(e){say(ctl.signal.aborted?'Stopped.':(ERR[e.message]||ERR.none)+(e.d?` Details: ${e.d}`:''))}finally{clearInterval(iv);$('go').disabled=false;$('stop').hidden=true}};
 $('stop').onclick=()=>ctl?.abort();['th','wish'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter'&&!$('go').disabled)$('go').click()});$('key').onkeydown=e=>{if(e.key==='Enter')$('ksave').click()};
-$('show').onclick=()=>{theme0='';try{localStorage.removeItem('nikkiTheme')}catch(e){}looks()};$('wipe').onclick=()=>{$('ans').value='';looks()};try{$('ans').value=localStorage.nikkiAnswer||''}catch(e){}
+$('show').onclick=()=>{theme0=wish0='';try{localStorage.removeItem('nikkiTheme');localStorage.removeItem('nikkiWish')}catch(e){}swEnd('L');looks()};$('wipe').onclick=()=>{swEnd('L');$('ans').value='';looks()};try{$('ans').value=localStorage.nikkiAnswer||''}catch(e){}
 $('see').onclick=()=>{$('outfit').scrollIntoView({block:'start'});$('outfit').focus({preventScroll:true})};$('reset').onclick=()=>{pins={};up()};$('more').onclick=()=>{lim+=42;list()};['q','fs','fo','fw'].forEach(i=>$(i).oninput=()=>{lim=42;list()});
 const tab=n=>{$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('p3').hidden=n!==3;$('t3').setAttribute('aria-selected',n===3);$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);if(n===3){gone=null;said('');saved()}else if(n===2)list();else{up();if($('ans').value)looks()}};$('t3').onclick=()=>tab(3);$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 $('fs').innerHTML='<option value="">All slots</option>'+ORD.map(t=>`<option value="${t}">${SL[t]}</option>`).join('');$('fo').innerHTML='<option value="">All sources</option>'+[...new Set(I.map(x=>x.o))].sort().map(o=>`<option>${o}</option>`).join('');
