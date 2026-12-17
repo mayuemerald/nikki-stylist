@@ -119,7 +119,7 @@ Always answer in text. Never create, draw or generate an image, also when I ask 
 1. Say in one or two sentences how you read the theme: mood, colours, materials and setting.
 2. Give 5 clearly different full outfits. Give each one a short title and its own take on the theme.
 3. A full outfit has Hair, Shoes, and either a Dress or a Top and a Bottom (never both), plus Socks if they fit and at least 5 accessories. Never use two items from the same slot. This also counts for accessories: only one pair of Earrings, one Choker, one Headwear and so on. Accessories from different slots can be combined. Never combine long trousers (also jeans, leggings, dungarees or a jumpsuit) with long socks, such as tights, stockings, thigh highs, knee socks or leg warmers: the trousers hide them. Use ankle, crew or short socks there, or leave Socks out.
-4. Within one option, use at most 2 items from the same outfit (the ## headings). Items under "Loose items" do not count for this limit.
+4. Within one option, use at most 2 items from the same outfit (the ## headings), also when one outfit matches the theme perfectly. I do not want a ready-made outfit: mix items from many different outfits. Items under "Loose items" do not count for this limit.
 5. Do not use the same Hair, Dress, Top, Bottom or Shoes in more than one option.
 6. Start each option with a heading like "Option 1: title". Show it as a table with these columns: Slot, Item, Outfit, Dye, Why it fits. The Item column has only the exact item name. If you choose another version, put only the name of that version there. Leave Dye empty when the item stays undyed.
 7. Use only items from this list, with the exact name. Never invent an item. If nothing fits an accessory slot, leave it out.
@@ -171,26 +171,26 @@ const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[“”"*_\[\
 const names=new Map();I.forEach(x=>[x.n,...x.e].forEach((n,i)=>{if(!n)return;const k=norm(n);names.has(k)||names.set(k,[]);names.get(k).push({x,i,n})}));
 const slotOf=new Map(SL.map((s,i)=>[norm(s),i])),plain=s=>slotOf.get(norm(s).replace(/[:.]$/,'').replace(/ies$/,'y'));
 function inside(s){const k=norm(s);let b=null;for(const [n,h] of names)if(n.length>5&&k.includes(n)&&!/[a-z0-9]/.test((k[k.indexOf(n)-1]||' ')+(k[k.indexOf(n)+n.length]||' '))&&(!b||(h[0].i>0)-(b[0].i>0)>0||(h[0].i>0)===(b[0].i>0)&&n.length>norm(b[0].n).length))b=h;return b}
-function read(text){const L=[];let g=null,slot,want=false;const start=t=>{g={t,a:[],miss:[]};L.push(g)};
+function read(text){const L=[];let g=null,slot,want=false;const start=t=>{g={t,a:[],miss:[],ms:[]};L.push(g)};
 const titled=/^[\s#>*\-]*(option|outfit|look|idea)\s*#?\d/i,heads=text.split('\n').some(l=>titled.test(l));
 for(const line of text.split('\n')){if(!line.trim())continue;if(titled.test(line)){start(line.replace(/[#*_>|]/g,'').trim());slot=undefined;want=false;continue}
 const c=line.split(/\||\t/).map(s=>s.trim()).filter(Boolean);if(!c.length)continue;let cells=c;
 if(c.length===1){const m=c[0].match(/^[\s*\-•\d.]*([A-Za-z ]+?)\**\s*[:–—-]\**\s+(.+)$/);if(m&&plain(m[1])!==undefined)cells=[m[1],m[2]]}
 const s0=plain(cells[0]);let row=false;if(s0!==undefined){slot=s0;row=true;if(cells.length===1){want=true;continue}cells=cells.slice(1)}else if(!want)continue;
 want=false;const h=names.get(norm(cells[0]))||inside(cells[0]);if(!g)start('Outfit 1');
-if(!h){if(norm(cells[0]).length>2&&!/^(none|empty|-+|n\/a)$/.test(norm(cells[0])))g.miss.push(cells[0].replace(/\*/g,''));continue}
+if(!h){if(norm(cells[0]).length>2&&!/^(none|empty|-+|n\/a)$/.test(norm(cells[0]))){g.miss.push(cells[0].replace(/\*/g,''));g.ms.push(slot)}continue}
 const p=h.find(y=>y.x.t===slot&&own(y.x))||h.find(y=>y.x.t===slot)||h[0];
 if(!heads&&g.a.some(y=>y.x.t===p.x.t))start('Outfit '+(L.length+1));
 g.a.push({...p,dye:row&&cells.length>3?cells[2]:''})}
 return L.filter(y=>y.a.length||y.miss.length)}
 function looks(){const v=$('ans').value;$('wipe').hidden=!v.trim();try{localStorage.nikkiAnswer=v}catch(e){}const L=read(v);
 $('msg4').textContent=!v.trim()?'':L.length?'':'No items found. Copy the whole answer, with all the lines.';
-$('lookp').hidden=!L.length;const ch=swaps(v);L.forEach((g,k)=>{g.src='L'+k;g.a=g.a.map((y,j)=>({...(ch[k+'.'+j]&&item(ch[k+'.'+j])||y),j}))});shown=L;$('looks').innerHTML=L.map((g,k)=>`<div class="oh"><h3>${esc(g.t)}</h3>${keepBtn(g,k)}</div>${cards(g)}`).join('');watch($('looks'))}
+$('lookp').hidden=!L.length;const ch=swaps(v);L.forEach((g,k)=>{g.src='L'+k;const n=g.a.length;g.n=n;g.a=g.a.map((y,j)=>({...(ch[k+'.'+j]&&item(ch[k+'.'+j])||y),j})).filter(y=>ch[k+'.'+y.j]!==0);for(const q in ch){const [a,j]=q.split('.');if(+a===k&&+j>=n){g.n=Math.max(g.n,+j+1);const y=ch[q]&&item(ch[q]);if(y)g.a.push({...y,j:+j})}}if(ch[k+'.m']){g.miss=[];g.ms=[]}});shown=L;$('looks').innerHTML=L.map((g,k)=>`<div class="oh"><h3>${esc(g.t)}</h3>${keepBtn(g,k)}</div>${cards(g)}`).join('');watch($('looks'))}
 let shown=[],cur=null,theme0='',wish0='',sw=null;try{theme0=localStorage.nikkiTheme||'';wish0=localStorage.nikkiWish||''}catch(e){}
 function cards(g){const w=[],cnt={},sl={};g.a.forEach(y=>{sl[y.x.t]=(sl[y.x.t]||0)+1;if(y.x.f)cnt[y.x.f]=(cnt[y.x.f]||0)+1;if(!own(y.x))w.push(`${y.n} is not in your wardrobe.`);else if(y.i&&!exp.has(y.x.v[y.i]))w.push(`You do not own the version ${y.n}.`)});
-g.miss.forEach(n=>w.push(`“${n}” is not an item I know.`));for(const s in sl)if(sl[s]>1)w.push(`${sl[s]} items for ${SL[s]}.`);if(sl[8]&&(sl[15]||sl[19]))w.push('A dress together with a top or bottom.');if(g.a.some(y=>pants(y.x))&&g.a.some(y=>y.x.t===11&&y.x.d[0]&&!short(y.x)))w.push('Long trousers hide these long socks.');for(const f in cnt)if(cnt[f]>2)w.push(`${cnt[f]} items from ${f}.`);
+g.miss.forEach(n=>w.push(`“${n}” is not an item I know.`));for(const s in sl)if(sl[s]>1)w.push(`${sl[s]} items for ${SL[s]}.`);if(sl[8]&&(sl[15]||sl[19]))w.push('A dress together with a top or bottom.');if(g.a.some(y=>pants(y.x))&&g.a.some(y=>y.x.t===11&&y.x.d[0]&&!short(y.x)))w.push('Long trousers hide these long socks.');for(const f in cnt)if(cnt[f]>2)w.push(`${cnt[f]} items from ${f}. The limit is 2.`);
 if(g.own)w.splice(0,w.length,...w.filter(m=>/not in your wardrobe|do not own/.test(m)));
-return`${w.length?`<div class="warn"><ul>${w.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}<div class="grid">${g.a.sort((a,b)=>BODY.indexOf(a.x.t)-BODY.indexOf(b.x.t)).map(y=>`<div class="card">${pic(y.x.v[y.i])}<div class="st">${SL[y.x.t]}</div><div class="nm">${esc(y.n)}</div><div class="st">${esc(y.x.f)}</div>${y.dye&&!/^(none|undyed|no|-+|—|–)\.?$/i.test(norm(y.dye))?`<div class="st">Dye: ${esc(y.dye.replace(/\*/g,''))}</div>`:''}<div class="gap"></div><button data-sw="${y.j}" data-src="${esc(g.src)}" aria-label="Change ${SL[y.x.t]}: ${esc(y.n)}">Change</button></div>${sw&&sw.src===g.src&&sw.j===y.j?swHtml():''}`).join('')}</div>`}
+return`${w.length?`<div class="warn"><ul>${w.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${g.own?'':fixHtml(g)}</div>`:''}<div class="grid">${g.a.sort((a,b)=>BODY.indexOf(a.x.t)-BODY.indexOf(b.x.t)).map(y=>`<div class="card">${pic(y.x.v[y.i])}<div class="st">${SL[y.x.t]}</div><div class="nm">${esc(y.n)}</div><div class="st">${esc(y.x.f)}</div>${y.dye&&!/^(none|undyed|no|-+|—|–)\.?$/i.test(norm(y.dye))?`<div class="st">Dye: ${esc(y.dye.replace(/\*/g,''))}</div>`:''}<div class="gap"></div><button data-sw="${y.j}" data-src="${esc(g.src)}" aria-label="Change ${SL[y.x.t]}: ${esc(y.n)}">Change</button></div>${sw&&sw.src===g.src&&sw.j===y.j?swHtml():''}`).join('')}</div>`}
 // Saved outfits: [{id,n:name,d:date,a:[[item id,version index,dye]]}]. Read fresh before every change, so two open tabs do not overwrite each other
 const getS=()=>{try{const a=JSON.parse(localStorage.nikkiSaved||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const putS=a=>{try{localStorage.nikkiSaved=JSON.stringify(a);later();return true}catch(e){alert('This browser could not save the outfit.');return false}};
@@ -200,7 +200,7 @@ const keepTxt=on=>on?'✓ Saved':'Save outfit';
 const keepBtn=(g,k)=>g.a.length?`<button data-k="${k}" aria-pressed="${isS(g)}">${keepTxt(isS(g))}</button>`:'';
 const toggle=(g,n,b)=>{const k=sig({a:flat(g)}),a=getS(),on=a.some(o=>sig(o)===k);if(putS(on?a.filter(o=>sig(o)!==k):[{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,d:new Date().toISOString(),a:flat(g)},...a])){b.setAttribute('aria-pressed',!on);b.textContent=keepTxt(!on)}};
 const keepui=()=>{const b=$('keep');b.hidden=!cur?.a.length;if(!b.hidden){const on=isS(cur);b.setAttribute('aria-pressed',on);b.textContent=keepTxt(on)}};
-$('looks').onclick=e=>{if(swClick(e))return;const b=e.target.closest('button[data-k]');if(!b)return;const g=shown[b.dataset.k],t=g.t.replace(/^\s*(option|outfit|look|idea)\s*#?\d+\s*[:.–—-]*\s*/i,'').trim()||g.t;toggle(g,[theme0,t].filter(Boolean).join(': '),b)};
+$('looks').onclick=e=>{if(swClick(e)||fixClick(e))return;const b=e.target.closest('button[data-k]');if(!b)return;const g=shown[b.dataset.k],t=g.t.replace(/^\s*(option|outfit|look|idea)\s*#?\d+\s*[:.–—-]*\s*/i,'').trim()||g.t;toggle(g,[theme0,t].filter(Boolean).join(': '),b)};
 $('keep').onclick=()=>toggle(cur,[ST[T.a],T.b>=0?ST[T.b]:'',...T.g.map(k=>D.tags[k])].filter(Boolean).join(', '),$('keep'));
 let gone=null;
 function saved(){const a=getS();$('saved').innerHTML=a.length?a.map(o=>{const g={own:1,src:'S'+o.id,miss:[],a:o.a.map((z,j)=>{const y=item(z);return y&&{...y,j}}).filter(Boolean)};
@@ -299,6 +299,55 @@ if(a==='close'){const s=sw.src,j=sw.j;swEnd();sw_src(s);document.querySelector(`
 else if(a==='stop')sw.ctl?.abort();else if(a==='ask')swGo();
 else{const z=a==='use'?sw.opts[b.dataset.n]:null,old=swPut(z?[z.x.id,z.i,z.dye]:sw.old);if(!old)sw.msg='This outfit changed in the meantime. Close this and try again.';else{sw.old=z?old:null;sw.msg=z?`Changed to ${z.n}.`:'The old item is back.'}if(z)sw.opts=[];swDraw('#swbox')}return true}
 ['looks','saved'].forEach(i=>{$(i).addEventListener('input',e=>{if(e.target.id==='swish'&&sw)sw.w=e.target.value.trim()});$(i).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='swish'&&sw&&!sw.ctl)swGo()})});
+// Repair outfits that break the rules. plan() decides what goes, Gemini chooses what comes instead, fits() checks every choice
+const free=w=>/\b(from|of)\s+(the\s+)?(same|one|a single)\s+(outfit|set)\b|\b(complete|matching)\s+set\b|\b\d+\s+(items|pieces)\s+(from|of)\b/i.test(w||''),KEEP=[8,15,19,4,0,2];
+const rank=y=>{const i=KEEP.indexOf(y.x.t);return i<0?99:i};let fx=null;
+function plan(g,lim=2){const drop=[],swap=[],seen={},cnt={},has=t=>g.a.some(y=>y.x.t===t);let a=[...g.a].sort((p,q)=>rank(p)-rank(q)||p.j-q.j);
+const mine=y=>own(y.x)&&(!y.i||exp.has(y.x.v[y.i]));
+a=a.sort((p,q)=>mine(q)-mine(p)).filter(y=>{if(seen[y.x.t]||has(8)&&[15,19].includes(y.x.t)){drop.push(y);return false}return seen[y.x.t]=true}).sort((p,q)=>rank(p)-rank(q)||p.j-q.j);
+const tr=a.some(y=>pants(y.x));
+a.forEach(y=>{const f=y.x.f;if(!mine(y)||tr&&y.x.t===11&&y.x.d[0]&&!short(y.x)||f&&(cnt[f]||0)>=lim)swap.push(y);else if(f)cnt[f]=(cnt[f]||0)+1});
+const add=[...new Set(g.ms||[])].filter(t=>t!==undefined&&!has(t)&&!(has(8)&&[15,19].includes(t))&&!(t===8&&(has(15)||has(19))));
+return{drop,swap,add,any:drop.length+swap.length+add.length+(g.miss||[]).length>0}}
+const fixHtml=g=>{const k=+g.src.slice(1),on=fx?.on&&fx.ks.includes(k);return`<div class="row" style="margin:8px 0 0;align-items:center">${on?'<button data-fix="stop">Stop</button>':plan(g).any?`<button data-fix="${k}"${fx?.on?' disabled':''}>Replace these items</button>`:''}<span role="status" ${on?'class="fxst"':''} style="overflow-wrap:anywhere">${esc(fx?.ks.includes(k)?fx.msg:'')}</span></div>`};
+function fixAsk(jobs){const all=new Set();jobs.forEach(o=>o.need.forEach(q=>q.c.forEach(x=>all.add(x))));return`You are my stylist for the game Infinity Nikki. Some slots in these outfits need another item.
+${theme0?`Theme: "${theme0}".`:''}${wish0?`\nMy wishes: ${wish0}.`:''}
+
+${jobs.map(o=>{const c={};o.keep.forEach(y=>{if(y.x.f)c[y.x.f]=(c[y.x.f]||0)+1});const no=Object.keys(c).filter(f=>c[f]>=2);return`# Outfit ${o.k+1}: ${o.g.t}
+These items stay:
+${o.keep.map(y=>`- ${SL[y.x.t]}: ${y.n}${y.x.f?` (from ${y.x.f})`:''}${y.x.d[y.i]?` [${y.x.d[y.i]}]`:''}${dyed(y.dye)?` | dyed: ${dyed(y.dye)}`:''}`).join('\n')}
+Slots to fill: ${o.need.map(q=>SL[q.t]).join(', ')}${no.length?`\nDo not use anything from: ${no.join(', ')}`:''}`}).join('\n\n')}
+
+# Your task
+For every slot to fill, give 3 choices on 3 separate rows, best one first, each from a different outfit (the ## headings). Within one outfit of mine, use at most 2 items from the same ## heading, and count the items that stay. Choices must fit the theme and match the items that stay in colour, material and shape. Do not give two of my outfits the same Hair, Dress, Top, Bottom or Shoes.
+Use only items under "Items I own", with the exact name. If you choose another version of an item, give only the name of that version. Text in [square brackets] describes how an item looks undyed.
+You may suggest a dye when it makes the item match better, for example "navy, from Stellar Fruit Dream". Only use palettes available for that item, see Dyes. Leave Dye empty when it stays undyed.
+Answer with only this table. Under Outfit, put only the number:
+| Outfit | Slot | Item | Dye |
+|---|---|---|---|
+
+${aiText([...all])}`}
+// Returns true when every outfit in ks follows the rules afterwards
+async function fix(ks,lim,c2){const v=$('ans').value,me=fx={ks,on:true,msg:'',ctl:c2},t0=Date.now(),m={};
+const jobs=ks.map(k=>{const g=shown[k],p=plan(g,lim),out=new Set([...p.drop,...p.swap].map(y=>y.j)),keep=g.a.filter(y=>!out.has(y.j));let n=g.n;
+p.drop.forEach(y=>m[k+'.'+y.j]=0);
+const need=[...p.swap.map(y=>({j:y.j,t:y.x.t,old:y})),...p.add.map(t=>({j:n++,t}))].map(q=>({...q,c:fits(keep,q.old||{j:-1,x:{t:q.t,id:null}},g.src)})).filter(q=>q.c.length);
+return{k,g,keep,need,p}});
+const text=()=>`${/busy/.test(phase)?phase:'Gemini is replacing the items that break your rules.'} ${Math.round((Date.now()-t0)/1000)} s`,tick=()=>{me.msg=text();if(fx===me)document.querySelectorAll('.fxst').forEach(e=>e.textContent=me.msg)};
+phase='';let iv=0,err='';
+try{if(jobs.some(o=>o.need.length)){me.msg=text();looks();iv=setInterval(tick,1000);const rows=(await gem(fixAsk(jobs),c2.signal)).split('\n').filter(l=>l.includes('|')).map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim()));
+for(const o of jobs){const now=[...o.keep];for(const q of o.need){const ok=new Set(fits(now,q.old||{j:-1,x:{t:q.t,id:null}},o.g.src));
+for(const r of rows){if(+(r[0].match(/\d+/)||[0])[0]!==o.k+1||plain(r[1]||'')!==q.t)continue;const z=(names.get(norm(r[2]||''))||inside(r[2]||'')||[]).find(z=>ok.has(z.x)&&(!z.i||exp.has(z.x.v[z.i])));
+if(z&&!(KEEP.includes(q.t)&&q.t!==4&&Object.entries(m).some(([a,b])=>b&&b[0]===z.x.id&&+a.split('.')[0]!==o.k))){m[o.k+'.'+q.j]=[z.x.id,z.i,dyed(r[3]||'')];now.push({...z,j:q.j});break}}}}}}
+catch(e){err=c2.signal.aborted?'Stopped.':(ERR[e.message]||ERR.none)+(e.d?` Details: ${e.d}`:'')}
+clearInterval(iv);if(fx===me)me.on=false;if($('ans').value!==v){if(fx===me){fx=null;looks()}return false}
+// Skip what was changed by hand while Gemini was busy
+const was=swaps(v),add={};jobs.forEach(o=>{const g=shown[o.k];for(const q in m)if(+q.split('.')[0]===o.k){const j=+q.split('.')[1],a=o.g.a.find(y=>y.j===j),b=g?.a.find(y=>y.j===j);if(a?.x===b?.x)add[q]=m[q]}if(!err&&o.p.add.every(t=>o.need.some(q=>q.t===t&&m[o.k+'.'+q.j])||!o.need.some(q=>q.t===t)))add[o.k+'.m']=1});
+ls('nikkiSwap',JSON.stringify({f:fp(v),m:{...was,...add}}));me.msg=err;looks();
+const done=ks.every(k=>!plan(shown[k],lim).any);if(!err&&!done){me.msg='Gemini could not replace everything. Try again, or use Change on an item.';looks()}return done}
+function fixClick(e){const b=e.target.closest('button[data-fix]');if(!b)return false;const d=b.dataset.fix;if(d==='stop'){fx?.ctl.abort();return true}
+if(!key){fx={ks:[+d],on:false,msg:'Connect Gemini first, under Style a theme.'};$('keybox').hidden=false;looks();return true}
+swEnd('L');fix([+d],2,new AbortController()).then(()=>{const h=$('looks').querySelectorAll('h3')[d];if(h){h.tabIndex=-1;h.focus({preventScroll:true})}});return true}
 // Ask Gemini straight from the browser. The key lives only in this browser, never in this file or in a backup
 const GM=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'],PAUSE=[5,15,30];let phase='';let key='',ctl=null;try{key=localStorage.nikkiKey||''}catch(e){}
 const keyui=()=>{$('kdel').hidden=!key;if(key)$('keybox').hidden=true};keyui();
@@ -318,11 +367,11 @@ async function gem(text,sig){let use=[...GM],log=[],last='busy';for(let k=0;;k++
 if(!use.length||k>=PAUSE.length)throw Object.assign(Error(use.length?'busy':log.some(l=>/: 429/.test(l))?'429':last),{d:log.slice(-4).join(' · ')});phase='Google is busy, trying again soon.';await nap(PAUSE[k],sig)}}
 $('go').onclick=async()=>{const t=$('th').value.trim();if(!I.some(own)){say('Load your wardrobe first.');return}if(!t){say('Type a theme first.');$('th').focus();return}if(!key){$('keybox').hidden=false;say('Connect Gemini first. You only do this once on this device.');$('key').focus();return}
 const n=+$('many').value,w=$('wish').value.trim(),t0=Date.now();ctl=new AbortController();$('go').disabled=true;$('stop').hidden=false;
-phase='Gemini is choosing your outfits.';const tick=()=>say(`${phase} This can take a few minutes. ${Math.round((Date.now()-t0)/1000)} s`);tick();const iv=setInterval(tick,1000);
-try{const a=await gem(aiText()+`\n\n# My request\nTheme: "${t}". Give exactly ${n} option${n>1?'s':''}.${w?` Extra wishes: ${w}.`:''} Follow all the instructions at the top, including the table format.`,ctl.signal);$('ans').value=a;theme0=t;wish0=w;try{localStorage.nikkiTheme=t;localStorage.nikkiWish=w}catch(e){}swEnd('L');looks();const ok=!$('lookp').hidden;say(ok?`Done: outfits for “${t}”.`:ERR.none);if(ok){$('lookp').scrollIntoView({block:'start'});$('lookp').focus({preventScroll:true})}}
+phase='Gemini is choosing your outfits.';let work='';const tick=()=>say(`${work&&!/busy/.test(phase)?work:phase} This can take a few minutes. ${Math.round((Date.now()-t0)/1000)} s`);tick();const iv=setInterval(tick,1000);
+try{const a=await gem(aiText()+`\n\n# My request\nTheme: "${t}". Give exactly ${n} option${n>1?'s':''}.${w?` Extra wishes: ${w}.`:''} Follow all the instructions at the top, including the table format.${free(w)?'':' Count before you answer: no option may have more than 2 items from the same outfit.'}`,ctl.signal);$('ans').value=a;theme0=t;wish0=w;try{localStorage.nikkiTheme=t;localStorage.nikkiWish=w}catch(e){}swEnd('L');fx?.ctl?.abort();fx=null;looks();const ok=!$('lookp').hidden,lim=free(w)?99:2,ks=ok?shown.map((g,k)=>plan(g,lim).any?k:-1).filter(k=>k>=0):[];let all=true;if(ks.length){work='Gemini is replacing items that break your rules.';tick();all=await fix(ks,lim,ctl)}say(ok?`Done: outfits for “${t}”.${all?'':' Some items still break a rule. See the yellow boxes.'}`:ERR.none);if(ok){$('lookp').scrollIntoView({block:'start'});$('lookp').focus({preventScroll:true})}}
 catch(e){say(ctl.signal.aborted?'Stopped.':(ERR[e.message]||ERR.none)+(e.d?` Details: ${e.d}`:''))}finally{clearInterval(iv);$('go').disabled=false;$('stop').hidden=true}};
 $('stop').onclick=()=>ctl?.abort();['th','wish'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter'&&!$('go').disabled)$('go').click()});$('key').onkeydown=e=>{if(e.key==='Enter')$('ksave').click()};
-$('show').onclick=()=>{theme0=wish0='';try{localStorage.removeItem('nikkiTheme');localStorage.removeItem('nikkiWish')}catch(e){}swEnd('L');looks()};$('wipe').onclick=()=>{swEnd('L');$('ans').value='';looks()};try{$('ans').value=localStorage.nikkiAnswer||''}catch(e){}
+$('show').onclick=()=>{theme0=wish0='';try{localStorage.removeItem('nikkiTheme');localStorage.removeItem('nikkiWish')}catch(e){}swEnd('L');fx?.ctl?.abort();fx=null;looks()};$('wipe').onclick=()=>{swEnd('L');fx?.ctl?.abort();fx=null;$('ans').value='';looks()};try{$('ans').value=localStorage.nikkiAnswer||''}catch(e){}
 $('see').onclick=()=>{$('outfit').scrollIntoView({block:'start'});$('outfit').focus({preventScroll:true})};$('reset').onclick=()=>{pins={};up()};$('more').onclick=()=>{lim+=42;list()};['q','fs','fo','fw'].forEach(i=>$(i).oninput=()=>{lim=42;list()});
 const tab=n=>{$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('p3').hidden=n!==3;$('t3').setAttribute('aria-selected',n===3);$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);if(n===3){gone=null;said('');saved()}else if(n===2)list();else{up();if($('ans').value)looks()}};$('t3').onclick=()=>tab(3);$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 $('fs').innerHTML='<option value="">All slots</option>'+ORD.map(t=>`<option value="${t}">${SL[t]}</option>`).join('');$('fo').innerHTML='<option value="">All sources</option>'+[...new Set(I.map(x=>x.o))].sort().map(o=>`<option>${o}</option>`).join('');
