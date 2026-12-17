@@ -28,7 +28,7 @@ button,select,input[type=search]{min-height:44px}select,input[type=search]{width
 <div class="row" style="margin-bottom:0"><button id="go" class="main">Create outfits</button><button id="stop" hidden>Stop</button></div><p class="mut" id="msg5" role="status" style="overflow-wrap:anywhere"></p>
 <div id="keybox" hidden><h3>Connect Gemini once</h3><ol><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and sign in with your personal Google account.</li><li>Create an API key and copy it.</li><li>Paste it here.</li></ol><div class="ask"><label>Gemini API key<input type="password" id="key" autocomplete="off" spellcheck="false"></label></div><div class="row" style="margin-bottom:0"><button id="ksave">Save key</button></div><p class="mut">The key stays in this browser and is only sent to Google. Never share it.</p></div>
 <button id="kdel" class="lnk" hidden>Remove Gemini key from this device</button>
-<details id="other"><summary>Use another AI instead</summary><p>1. Save this file, add it to a chat and type the theme name.</p><div class="row" style="margin:0"><button id="ai">Save wardrobe for AI</button></div><p class="mut" id="msg3" role="status">Save a new file when your wardrobe changes.</p><p>2. Copy the whole answer and paste it here.</p><textarea id="ans" rows="4" aria-label="Answer from the AI"></textarea><div class="row" style="margin-bottom:0"><button id="show">Show pictures</button><button id="wipe" hidden>Clear</button></div><p class="mut" id="msg4" role="status"></p></details></div>
+<details id="other"><summary>Use another AI instead</summary><p>1. Save this file, add it to a chat and type the theme name.</p><div class="row" style="margin:0"><button id="ai">Save wardrobe for AI</button></div><p class="mut" id="msg3" role="status">Save a new file when your wardrobe changes.</p><p>2. Tap Copy on the box with outfits in the answer and paste it here.</p><textarea id="ans" rows="4" aria-label="Answer from the AI"></textarea><div class="row" style="margin-bottom:0"><button id="show">Show pictures</button><button id="wipe" hidden>Clear</button></div><p class="mut" id="msg4" role="status"></p></details></div>
 <div class="panel" id="lookp" hidden tabindex="-1" style="scroll-margin-top:110px;outline:0"><h2>Outfits from the AI</h2><div id="looks"></div></div><div class="panel"><h2>Does the theme ask for styles or tags?</h2>
 <div class="lab">Main style</div><div class="row" id="s1"></div><div class="lab">Second style <span class="mut">optional</span></div><div class="row" id="s2"></div>
 <div class="lab">Tags <span class="mut">pick the ones the theme asks for</span></div><div class="row" id="tg"></div>
@@ -115,6 +115,7 @@ const all=`# My Infinity Nikki wardrobe (${n} items)
 
 ## Instructions for the AI
 You are my stylist for the game Infinity Nikki. This file lists every clothing item I own. When I give you a theme name, for example "Opera Feast", choose an outfit for it from this list.
+Always answer in text. Never create, draw or generate an image, also when I ask you to "make" or "create" outfits: I mean choosing items from this list.
 1. Say in one or two sentences how you read the theme: mood, colours, materials and setting.
 2. Give 5 clearly different full outfits. Give each one a short title and its own take on the theme.
 3. A full outfit has Hair, Shoes, and either a Dress or a Top and a Bottom (never both), plus Socks if they fit and at least 5 accessories. Never use two items from the same slot. This also counts for accessories: only one pair of Earrings, one Choker, one Headwear and so on. Accessories from different slots can be combined. Never combine long trousers (also jeans, leggings, dungarees or a jumpsuit) with long socks, such as tights, stockings, thigh highs, knee socks or leg warmers: the trousers hide them. Use ankle, crew or short socks there, or leave Socks out.
@@ -155,8 +156,13 @@ Under each outfit name you see its quality, style and tags. An item with its own
 # Items I own
 ${[...G].sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])).map(part).join('\n\n')}
 `;return want?all.slice(all.indexOf('\n## Dyes')+1):all}
+// The file for a chat app asks for one code block, because that has its own Copy button. Create outfits on this page keeps the tables
+const fileText=()=>aiText().replace(/^6\. .*$/m,()=>`6. Put all options together in one single code block, so I can copy everything with one tap. Do not use tables. Inside the code block, start each option with a line like "Option 1: title". Under it, give every item its own line with exactly these 5 parts, separated by " | ":
+Slot | Item | Outfit | Dye | Why it fits
+For example: Shoes | Exact Item Name | Outfit Name | none | gold trim matches the gown
+The Item part has only the exact item name. If you choose another version, put only the name of that version there. Write "none" under Dye when the item stays undyed. Keep Why it fits under 12 words. Put what you want to say about the theme above the code block.`);
 $('ai').onclick=async()=>{if(!I.some(own)){$('msg3').textContent='Load your wardrobe first.';return}
-const f=new File([aiText()],'nikki-wardrobe-for-ai.txt',{type:'text/plain'});
+const f=new File([fileText()],'nikki-wardrobe-for-ai.txt',{type:'text/plain'});
 if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
 const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();$('msg3').textContent='Saved as nikki-wardrobe-for-ai.txt in your downloads.'};
 // Read an AI answer: find item names per line and show the real icons from head to toe
@@ -178,7 +184,7 @@ if(!heads&&g.a.some(y=>y.x.t===p.x.t))start('Outfit '+(L.length+1));
 g.a.push({...p,dye:row&&cells.length>3?cells[2]:''})}
 return L.filter(y=>y.a.length||y.miss.length)}
 function looks(){const v=$('ans').value;$('wipe').hidden=!v.trim();try{localStorage.nikkiAnswer=v}catch(e){}const L=read(v);
-$('msg4').textContent=!v.trim()?'':L.length?'':'No items found. Copy the whole answer, including the tables.';
+$('msg4').textContent=!v.trim()?'':L.length?'':'No items found. Copy the whole answer, with all the lines.';
 $('lookp').hidden=!L.length;const ch=swaps(v);L.forEach((g,k)=>{g.src='L'+k;g.a=g.a.map((y,j)=>({...(ch[k+'.'+j]&&item(ch[k+'.'+j])||y),j}))});shown=L;$('looks').innerHTML=L.map((g,k)=>`<div class="oh"><h3>${esc(g.t)}</h3>${keepBtn(g,k)}</div>${cards(g)}`).join('');watch($('looks'))}
 let shown=[],cur=null,theme0='',wish0='',sw=null;try{theme0=localStorage.nikkiTheme||'';wish0=localStorage.nikkiWish||''}catch(e){}
 function cards(g){const w=[],cnt={},sl={};g.a.forEach(y=>{sl[y.x.t]=(sl[y.x.t]||0)+1;if(y.x.f)cnt[y.x.f]=(cnt[y.x.f]||0)+1;if(!own(y.x))w.push(`${y.n} is not in your wardrobe.`);else if(y.i&&!exp.has(y.x.v[y.i]))w.push(`You do not own the version ${y.n}.`)});
