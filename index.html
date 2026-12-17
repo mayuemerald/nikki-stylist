@@ -377,8 +377,12 @@ $('see').onclick=()=>{$('outfit').scrollIntoView({block:'start'});$('outfit').fo
 const tab=n=>{$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('p3').hidden=n!==3;$('t3').setAttribute('aria-selected',n===3);$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);if(n===3){gone=null;said('');saved()}else if(n===2)list();else{up();if($('ans').value)looks()}};$('t3').onclick=()=>tab(3);$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 $('fs').innerHTML='<option value="">All slots</option>'+ORD.map(t=>`<option value="${t}">${SL[t]}</option>`).join('');$('fo').innerHTML='<option value="">All sources</option>'+[...new Set(I.map(x=>x.o))].sort().map(o=>`<option>${o}</option>`).join('');
 const psay=t=>{$('msg6').hidden=!t;$('msg6').textContent=t};$('pload').onclick=$('pagain').onclick=()=>$('pf').click();
-$('pf').onchange=async()=>{const f=$('pf').files[0];$('pf').value='';if(!f)return;psay('Loading pictures…');try{await pack(f)}catch(e){psay('This is not a picture file. Choose nikki-pictures.pack.');return}
-const n=Object.keys(PK.h).length.toLocaleString('en');again();try{navigator.storage?.persist?.();await idb('readwrite',s=>s.put(new Blob([f]),'pack'));psay(`${n} pictures loaded.`)}catch(e){psay(`${n} pictures loaded for now, but this device could not keep them. Check if it has enough free space.`)}};
+$('pf').onchange=async()=>{const f=$('pf').files[0];if(!f)return;const mb=Math.round(f.size/1e6)+' MB';psay(`Loading pictures… (${mb})`);$('msg6').scrollIntoView({block:'center'});
+// Copy the file first: a phone can lose access to a file that is still in a cloud app
+let b;try{b=new Blob([await f.arrayBuffer()])}catch(e){psay(`Your device could not read ${f.name} (${mb}). Download it to this device first, then choose it from Downloads. Details: ${e.name}`);return}finally{$('pf').value=''}
+try{await pack(b)}catch(e){psay(`${f.name} (${mb}) is not a complete picture file. Choose nikki-pictures.pack, or download it again.`);return}
+const mk=I.some(x=>x.t>22&&x.v.some(v=>PK.h[v]))?' Makeup is included.':' This file has no makeup pictures, so it is an older one.';
+const n=Object.keys(PK.h).length.toLocaleString('en');again();try{navigator.storage?.persist?.();await idb('readwrite',s=>s.put(b,'pack'));psay(`${n} pictures loaded.${mk}`)}catch(e){psay(`${n} pictures loaded for now, but this device could not keep them. Check if it has enough free space.${mk} Details: ${e?.name||'unknown'}`)}};
 idb('readonly',s=>s.get('pack')).then(b=>b&&pack(b)).catch(()=>{}).finally(again);
 tab(location.hash==='#wardrobe'?2:1);cnt();sync();
 </script></body></html>
