@@ -205,10 +205,10 @@ $('looks').onclick=e=>{if(swClick(e)||fixClick(e))return;const b=e.target.closes
 $('keep').onclick=()=>toggle(cur,[ST[T.a],T.b>=0?ST[T.b]:'',...T.g.map(k=>D.tags[k])].filter(Boolean).join(', '),$('keep'));
 let gone=null;
 function saved(){const a=getS();$('saved').innerHTML=a.length?a.map(o=>{const g={own:1,src:'S'+o.id,miss:[],a:o.a.map((z,j)=>{const y=item(z);return y&&{...y,j}}).filter(Boolean)};
-return`<div class="panel" data-o="${esc(o.id)}"><div class="oh"><label><input type="text" value="${esc(o.n)}" aria-label="Outfit name" autocomplete="off"></label><span class="mut">${esc(new Date(o.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</span><button data-del>Remove</button></div>${cards(g)}</div>`}).join(''):'<div class="panel">No saved outfits yet. Tap Save outfit next to an outfit you like.</div>';watch($('saved'))}
+return`<div class="panel" data-o="${esc(o.id)}"><div class="oh"><label><input type="text" value="${esc(o.n)}" aria-label="Outfit name" autocomplete="off"></label><span class="mut">${esc(new Date(o.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</span><button data-del>Remove</button></div>${muHtml(o)}${cards(g)}</div>`}).join(''):'<div class="panel">No saved outfits yet. Tap Save outfit next to an outfit you like.</div>';watch($('saved'))}
 const said=t=>{$('msg7').textContent=t;$('sundo').hidden=!gone};
 $('saved').onchange=e=>{if(e.target.id==='swish')return;const i=e.target.closest('[data-o]')?.dataset.o,n=e.target.value.trim();if(!i)return;const a=getS(),o=a.find(o=>o.id===i);if(!o)return;if(!n){e.target.value=o.n;return}o.n=n;gone=null;if(putS(a))said('Name saved.')};
-$('saved').onclick=e=>{if(swClick(e))return;if(!e.target.closest('[data-del]'))return;const i=e.target.closest('[data-o]').dataset.o,a=getS(),k=a.findIndex(o=>o.id===i);if(k<0)return;gone=[k,a[k]];a.splice(k,1);if(putS(a)){saved();said(`“${gone[1].n}” removed.`);$('sundo').focus()}};
+$('saved').onclick=e=>{if(swClick(e)||muClick(e))return;if(!e.target.closest('[data-del]'))return;const i=e.target.closest('[data-o]').dataset.o,a=getS(),k=a.findIndex(o=>o.id===i);if(k<0)return;gone=[k,a[k]];a.splice(k,1);if(putS(a)){saved();said(`“${gone[1].n}” removed.`);$('sundo').focus()}};
 $('sundo').onclick=()=>{if(!gone)return;const a=getS();a.splice(gone[0],0,gone[1]);if(putS(a)){gone=null;saved();said('Outfit is back.')}};
 // Sync through one unlisted gist on the user's own GitHub. base = what this device last saw online, so only real changes from each side are applied.
 // The wardrobe base is stored together with the wardrobe; the outfit base is nikkiSavedBase
@@ -300,6 +300,34 @@ if(a==='close'){const s=sw.src,j=sw.j;swEnd();sw_src(s);document.querySelector(`
 else if(a==='stop')sw.ctl?.abort();else if(a==='ask')swGo();
 else{const z=a==='use'?sw.opts[b.dataset.n]:null,old=swPut(z?[z.x.id,z.i,z.dye]:sw.old);if(!old)sw.msg='This outfit changed in the meantime. Close this and try again.';else{sw.old=z?old:null;sw.msg=z?`Changed to ${z.n}.`:'The old item is back.'}if(z)sw.opts=[];swDraw('#swbox')}return true}
 ['looks','saved'].forEach(i=>{$(i).addEventListener('input',e=>{if(e.target.id==='swish'&&sw)sw.w=e.target.value.trim()});$(i).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='swish'&&sw&&!sw.ctl)swGo()})});
+// Makeup for a saved outfit: fills the empty makeup slots, or replaces all makeup when every slot is filled
+let mu=null;const MK=[23,24,25,26,27],muNeed=o=>{const has=new Set(o.a.map(z=>by.get(z[0])?.t)),can=MK.filter(t=>I.some(x=>x.t===t&&own(x))),miss=can.filter(t=>!has.has(t));return{can,miss,need:miss.length?miss:can,all:!miss.length&&can.length>0}};
+const muHtml=o=>{const q=muNeed(o),me=mu?.id===o.id?mu:null;return`<div class="row" style="margin:0 0 12px;align-items:center">${me?.ctl?'<button data-mu="stop">Stop</button>':`<button data-mu="go"${mu?.ctl?' disabled':''}>${q.all?'Try other makeup':'Add makeup'}</button>`}${me?.old?'<button data-mu="undo">Undo</button>':''}<span role="status" ${me?.ctl?'id="must"':''} style="overflow-wrap:anywhere">${esc(me?.msg||'')}</span></div>`};
+const muAsk=(o,q,c)=>{const a=o.a.map(item).filter(Boolean),now=a.filter(y=>y.x.t>22),t=aiText(c);return`You are my makeup artist for the game Infinity Nikki. Choose makeup for this outfit.
+Outfit name (often the theme): "${o.n}".
+
+# The outfit
+${a.filter(y=>y.x.t<23).map(y=>`- ${SL[y.x.t]}: ${y.n}${y.x.d[y.i]?` [${y.x.d[y.i]}]`:''}${dyed(y.dye)?` | dyed: ${dyed(y.dye)}`:''}`).join('\n')}
+${now.length?`\n# ${q.all?'Makeup I have now: choose something clearly different':'Makeup that stays: match it'}\n${now.map(y=>`- ${SL[y.x.t]}: ${y.n}${y.x.d[0]?` [${y.x.d[0]}]`:''}`).join('\n')}\n`:''}
+# Your task
+Choose exactly one item for each of these slots: ${q.need.map(t=>SL[t]).join(', ')}. Together they must form one look that fits the theme and matches the colours of the outfit. Mix parts from different makeup looks freely. Where an item is dyed, go by the dyed colour.
+Use only items under "Items I own", with the exact name. Text in [square brackets] describes how it looks. Makeup cannot be dyed.
+Answer with only this table:
+| Slot | Item |
+|---|---|
+
+${t.slice(t.indexOf('# Items I own'))}`};
+async function muGo(id){const o=getS().find(o=>o.id===id);if(!o||mu?.ctl)return;swEnd('S');const me=mu={id,ctl:null,msg:'',old:null},q=muNeed(o),was=sig(o);
+if(!q.can.length){me.msg='You have no makeup marked as owned yet. Tick it under My wardrobe first.';saved();return}
+if(!key){me.msg='Connect Gemini first, under Style a theme.';$('keybox').hidden=false;saved();return}
+const cur=new Set(o.a.map(z=>z[0])),c=q.need.flatMap(t=>{const l=I.filter(x=>x.t===t&&own(x)),n=l.filter(x=>!cur.has(x.id));return n.length?n:l}),ok=new Set(c);
+const ctl=me.ctl=new AbortController(),t0=Date.now(),tick=()=>{me.msg=`${/busy/.test(phase)?phase:'Gemini is choosing makeup.'} ${Math.round((Date.now()-t0)/1000)} s`;const e=$('must');if(e)e.textContent=me.msg};phase='';tick();saved();const iv=setInterval(tick,1000);
+try{const got=new Map();for(const l of (await gem(muAsk(o,q,c),ctl.signal)).split('\n')){if(!l.includes('|'))continue;const r=l.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim()),t=plain(r[0]||'');if(!q.need.includes(t)||got.has(t))continue;const z=(names.get(norm(r[1]||''))||inside(r[1]||'')||[]).find(z=>ok.has(z.x)&&z.x.t===t);if(z)got.set(t,z.x.id)}
+if(!got.size)me.msg=ERR.none;else{const a=getS(),n=a.find(x=>x.id===id);if(!n||sig(n)!==was)me.msg='This outfit changed in the meantime. Try again.';else{const old=n.a;n.a=[...n.a.filter(z=>!got.has(by.get(z[0])?.t)),...[...got.values()].map(i=>[i,0,''])];if(putS(a)){me.old=old;me.now=sig(n);const left=q.need.filter(t=>!got.has(t));me.msg=`${q.all?'New makeup added.':'Makeup added.'}${left.length?` Gemini gave no ${left.map(t=>SL[t].toLowerCase()).join(', ')}.`:''}`}else me.msg=''}}}
+catch(e){me.msg=ctl.signal.aborted?'Stopped.':(ERR[e.message]||ERR.none)+(e.d?` Details: ${e.d}`:'')}
+finally{clearInterval(iv);me.ctl=null;if(!$('p3').hidden){swEnd('S');saved();document.querySelector(`[data-o="${CSS.escape(id)}"] [data-mu]`)?.focus({preventScroll:true})}}}
+function muClick(e){const b=e.target.closest('button[data-mu]');if(!b)return false;const id=b.closest('[data-o]').dataset.o,d=b.dataset.mu;
+if(d==='stop')mu?.ctl?.abort();else if(d==='go')muGo(id);else{const a=getS(),o=a.find(o=>o.id===id);if(!o||sig(o)!==mu.now)mu={id,msg:'This outfit changed in the meantime, so it stays as it is.'};else{o.a=mu.old;if(!putS(a))return true;mu={id,msg:'The outfit is as it was before.'}}swEnd('S');saved()}return true}
 // Repair outfits that break the rules. plan() decides what goes, Gemini chooses what comes instead, fits() checks every choice
 const free=w=>/\b(from|of)\s+(the\s+)?(same|one|a single)\s+(outfit|set)\b|\b(complete|matching)\s+set\b|\b\d+\s+(items|pieces)\s+(from|of)\b/i.test(w||''),KEEP=[8,15,19,4,0,2];
 const rank=y=>{const i=KEEP.indexOf(y.x.t);return i<0?99:i};let fx=null;
@@ -374,7 +402,7 @@ catch(e){say(ctl.signal.aborted?'Stopped.':(ERR[e.message]||ERR.none)+(e.d?` Det
 $('stop').onclick=()=>ctl?.abort();['th','wish'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter'&&!$('go').disabled)$('go').click()});$('key').onkeydown=e=>{if(e.key==='Enter')$('ksave').click()};
 $('show').onclick=()=>{theme0=wish0='';try{localStorage.removeItem('nikkiTheme');localStorage.removeItem('nikkiWish')}catch(e){}swEnd('L');fx?.ctl?.abort();fx=null;looks()};$('wipe').onclick=()=>{swEnd('L');fx?.ctl?.abort();fx=null;$('ans').value='';looks()};try{$('ans').value=localStorage.nikkiAnswer||''}catch(e){}
 $('see').onclick=()=>{$('outfit').scrollIntoView({block:'start'});$('outfit').focus({preventScroll:true})};$('reset').onclick=()=>{pins={};up()};$('more').onclick=()=>{lim+=42;list()};['q','fs','fo','fw'].forEach(i=>$(i).oninput=()=>{lim=42;list()});
-const tab=n=>{$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('p3').hidden=n!==3;$('t3').setAttribute('aria-selected',n===3);$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);if(n===3){gone=null;said('');saved()}else if(n===2)list();else{up();if($('ans').value)looks()}};$('t3').onclick=()=>tab(3);$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+const tab=n=>{$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('p3').hidden=n!==3;$('t3').setAttribute('aria-selected',n===3);$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);if(n===3){gone=null;if(!mu?.ctl)mu=null;said('');saved()}else if(n===2)list();else{up();if($('ans').value)looks()}};$('t3').onclick=()=>tab(3);$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 $('fs').innerHTML='<option value="">All slots</option>'+ORD.map(t=>`<option value="${t}">${SL[t]}</option>`).join('');$('fo').innerHTML='<option value="">All sources</option>'+[...new Set(I.map(x=>x.o))].sort().map(o=>`<option>${o}</option>`).join('');
 const psay=t=>{$('msg6').hidden=!t;$('msg6').textContent=t};$('pload').onclick=$('pagain').onclick=()=>$('pf').click();
 $('pf').onchange=async()=>{const f=$('pf').files[0];if(!f)return;const mb=Math.round(f.size/1e6)+' MB';psay(`Loading pictures… (${mb})`);$('msg6').scrollIntoView({block:'center'});
