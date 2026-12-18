@@ -290,8 +290,8 @@ let c=fits(o.g.a,o.y,me.src);const all=c.length;c=c.filter(x=>!me.seen.has(x.id)
 if(!c.length){me.msg=`You own no other ${SL[me.t]} that fits the rules for this outfit.`;swDraw('#swbox');return}
 const ctl2=me.ctl=new AbortController(),t0=Date.now(),text=swAsk(o,c),tick=()=>{if(sw!==me)return;me.msg=`${/busy/.test(phase)?phase:'Gemini is looking for alternatives.'} ${Math.round((Date.now()-t0)/1000)} s`;const e=$('swst');if(e)e.textContent=me.msg};
 me.opts=[];me.old=null;phase='';tick();swDraw('#swbox');$('swbox')?.scrollIntoView({block:'nearest'});const iv=setInterval(tick,1000);
-try{const a=swRead(await gem(text,ctl2.signal),c);if(sw===me){me.opts=a;a.forEach(y=>me.seen.add(y.x.id));me.msg=a.length?'Choose one, or close to keep what you have.':ERR.none}}
-catch(e){me.msg=ctl2.signal.aborted?'Stopped.':(ERR[e.message]||ERR.none)+(e.d?` Details: ${e.d}`:'')}
+try{const a=swRead(await gem(text,ctl2.signal,true),c);if(sw===me){me.opts=a;a.forEach(y=>me.seen.add(y.x.id));me.msg=a.length?'Choose one, or close to keep what you have.':ERR.none}}
+catch(e){me.msg=ctl2.signal.aborted?'Stopped.':(e.message==='busy'?'Gemini is too busy right now. Try again in a few minutes.':ERR[e.message]||ERR.none)+(e.d?` Details: ${e.d}`:'')}
 finally{clearInterval(iv);me.ctl=null;if(sw===me){const on=document.activeElement?.id==='swish';swDraw(on?'#swish':'#swbox');$('swbox')?.scrollIntoView({block:'nearest'})}}}
 // Put z=[id,version,dye] in the outfit, only if the item there is still the one the panel was opened for
 function swPut(z){const o=swGet();if(!o?.y||o.y.x.id!==sw.id)return false;if(sw.src[0]==='L'){const v=$('ans').value,m={...swaps(v),[sw.src.slice(1)+'.'+sw.j]:z};ls('nikkiSwap',JSON.stringify({f:fp(v),m}))}else{const a=getS(),q=a.find(q=>'S'+q.id===sw.src);q.a[sw.j]=z;if(!putS(a))return false}sw.id=z[0];return[o.y.x.id,o.y.i,o.y.dye||'']}
