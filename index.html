@@ -251,8 +251,9 @@ const rdAvoid=w=>{const n=[...new Set([...rdMap().values()].map(v=>v.n))].filter
 let rdOpen=null;
 function rdHtml(o){if(rdOpen===o.id){const r=o.r||{t:theme0||'',s:''};return`<div class="rdf"><label>Round theme<input type="text" data-rd="t" value="${esc(r.t)}" autocomplete="off"></label><label>Result (optional)<input type="text" data-rd="s" value="${esc(r.s||'')}" placeholder="e.g. Top 10%" autocomplete="off"></label><div class="row" style="margin:0"><button data-rd="save" class="main">Save round</button><button data-rd="cancel">Cancel</button>${o.r?'<button data-rd="del">Not entered</button>':''}</div></div>`}
 return o.r?`<p class="rdl">🏆 Entered in <b>${esc(o.r.t)}</b> · ${fmtD(o.r.d)}${o.r.s?' · '+esc(o.r.s):''} <button data-rd="open" class="lnk">Edit</button></p>`:`<div class="row rdb"><button data-rd="open">Entered in a round</button></div>`}
-function rdList(a){const r=a.filter(o=>o.r).sort((p,q)=>p.r.d<q.r.d?1:-1);return r.length?`<details class="panel rdh"><summary><b>Round history</b> (${r.length})</summary><ol>${r.map(o=>`<li><button class="lnk" data-rd="go" data-to="${esc(o.id)}">${esc(o.r.t)}</button> · ${fmtD(o.r.d)} · ${esc(o.n)}${o.r.s?' · '+esc(o.r.s):''}</li>`).join('')}</ol><p class="mut">New outfits avoid the hair, dress, top, bottom, outerwear and shoes from your last 3 rounds.</p></details>`:''}
+function rdList(a){const r=a.filter(o=>o.r).sort((p,q)=>p.r.d<q.r.d?1:-1);return r.length?`<details class="panel rdh"><summary><b>Round history</b> (${r.length})</summary><ol>${r.map(o=>`<li>${o.h?`<b>${esc(o.r.t)}</b>`:`<button class="lnk" data-rd="go" data-to="${esc(o.id)}">${esc(o.r.t)}</button>`} · ${fmtD(o.r.d)} · ${esc(o.n)}${o.r.s?' · '+esc(o.r.s):''}${o.h?`<div class="mut">${esc(o.a.map(item).filter(y=>y&&RDS.includes(y.x.t)).map(y=>y.n).join(', '))} <button class="lnk" data-rd="purge" data-to="${esc(o.id)}">Remove from history</button></div>`:''}</li>`).join('')}</ol><p class="mut">New outfits avoid the hair, dress, top, bottom, outerwear and shoes from your last 3 rounds.</p></details>`:''}
 function rdClick(e){const b=e.target.closest('[data-rd]');if(!b||b.tagName==='INPUT')return false;const k=b.dataset.rd;
+if(k==='purge'){const a=getS().filter(o=>o.id!==b.dataset.to);if(putS(a)){gone=null;saved();said('Removed from your round history.')}return true}
 if(k==='go'){const el=document.querySelector(`[data-o="${CSS.escape(b.dataset.to)}"]`);if(el)el.scrollIntoView({block:'start'});return true}
 const p=b.closest('[data-o]'),i=p.dataset.o;if(k==='open'){rdOpen=i;saved();const f=document.querySelector(`[data-o="${CSS.escape(i)}"] [data-rd=t]`);if(f){f.focus();f.select()}return true}
 if(k==='cancel'){rdOpen=null;saved();return true}
@@ -280,28 +281,28 @@ return`${w.length?`<div class="warn"><ul>${w.map(m=>`<li>${esc(m)}</li>`).join('
 const getS=()=>{try{const a=JSON.parse(localStorage.nikkiSaved||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const putS=a=>{try{localStorage.nikkiSaved=JSON.stringify(a);later();return true}catch(e){alert('This browser could not save the outfit.');return false}};
 const flat=g=>g.a.map(y=>[y.x.id,y.i,y.dye||'']),sig=o=>o.a.map(z=>z.join('~')).sort().join('|');
-const isS=g=>{const k=sig({a:flat(g)});return getS().some(o=>sig(o)===k)};
+const isS=g=>{const k=sig({a:flat(g)});return getS().some(o=>!o.h&&sig(o)===k)};
 const keepTxt=on=>on?'✓ Saved':'Save outfit';
 const keepBtn=(g,k)=>g.a.length?`<button data-k="${k}" aria-pressed="${isS(g)}">${keepTxt(isS(g))}</button>`:'';
-const toggle=(g,n,b)=>{const k=sig({a:flat(g)}),a=getS(),on=a.some(o=>sig(o)===k);if(putS(on?a.filter(o=>sig(o)!==k):[{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,d:new Date().toISOString(),a:flat(g)},...a])){b.setAttribute('aria-pressed',!on);b.textContent=keepTxt(!on)}};
+const toggle=(g,n,b)=>{const k=sig({a:flat(g)}),a=getS(),on=a.some(o=>!o.h&&sig(o)===k);if(putS(on?a.filter(o=>o.h||sig(o)!==k||(o.r&&(o.h=1))):[{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,d:new Date().toISOString(),a:flat(g)},...a])){b.setAttribute('aria-pressed',!on);b.textContent=keepTxt(!on)}};
 const keepui=()=>{const b=$('keep');b.hidden=!cur?.a.length;if(!b.hidden){const on=isS(cur);b.setAttribute('aria-pressed',on);b.textContent=keepTxt(on)}};
 $('looks').onclick=e=>{if(swClick(e)||fixClick(e))return;const b=e.target.closest('button[data-k]');if(!b)return;const g=shown[b.dataset.k],t=g.t.replace(/^\s*(option|outfit|look|idea)\s*#?\d+\s*[:.–—-]*\s*/i,'').trim()||g.t;toggle(g,[theme0,t].filter(Boolean).join(': '),b)};
 $('keep').onclick=()=>toggle(cur,[ST[T.a],T.b>=0?ST[T.b]:'',...T.g.map(k=>D.tags[k])].filter(Boolean).join(', '),$('keep'));
 let gone=null;
-function saved(){const a=getS();$('saved').innerHTML=a.length?rdList(a)+a.map(o=>{const g={own:1,src:'S'+o.id,miss:[],a:o.a.map((z,j)=>{const y=item(z);return y&&{...y,j}}).filter(Boolean)};
-return`<div class="panel" data-o="${esc(o.id)}"><div class="oh"><label><input type="text" value="${esc(o.n)}" aria-label="Outfit name" autocomplete="off"></label><span class="mut">${esc(new Date(o.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</span><button data-del>Remove</button></div>${rdHtml(o)}${muHtml(o)}${dyHtml(o)}${cards(g)}</div>`}).join(''):'<div class="panel">No saved outfits yet. Tap Save outfit next to an outfit you like.</div>';watch($('saved'))}
+function saved(){const all=getS(),a=all.filter(o=>!o.h);$('saved').innerHTML=rdList(all)+(a.length?a.map(o=>{const g={own:1,src:'S'+o.id,miss:[],a:o.a.map((z,j)=>{const y=item(z);return y&&{...y,j}}).filter(Boolean)};
+return`<div class="panel" data-o="${esc(o.id)}"><div class="oh"><label><input type="text" value="${esc(o.n)}" aria-label="Outfit name" autocomplete="off"></label><span class="mut">${esc(new Date(o.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</span><button data-del>Remove</button></div>${rdHtml(o)}${muHtml(o)}${dyHtml(o)}${cards(g)}</div>`}).join(''):'<div class="panel">No saved outfits yet. Tap Save outfit next to an outfit you like.</div>');watch($('saved'))}
 const said=t=>{$('msg7').textContent=t;$('sundo').hidden=!gone};
 // Only the name field renames an outfit (not the Change or Dye outfit fields)
 $('saved').onchange=e=>{if(!e.target.matches('input[aria-label="Outfit name"]'))return;const i=e.target.closest('[data-o]')?.dataset.o,n=e.target.value.trim();if(!i)return;const a=getS(),o=a.find(o=>o.id===i);if(!o)return;if(!n){e.target.value=o.n;return}o.n=n;gone=null;if(putS(a))said('Name saved.')};
-$('saved').onclick=e=>{if(e.target.closest('[data-sw],[data-mu],[data-dy=open]'))pk=null;if(rdClick(e)||swClick(e)||muClick(e)||dyClick(e)||pcClick(e)||pkClick(e))return;if(!e.target.closest('[data-del]'))return;const i=e.target.closest('[data-o]').dataset.o,a=getS(),k=a.findIndex(o=>o.id===i);if(k<0)return;gone=[k,a[k]];a.splice(k,1);if(putS(a)){saved();said(`“${gone[1].n}” removed.`);$('sundo').focus()}};
-$('sundo').onclick=()=>{if(!gone)return;const a=getS();a.splice(gone[0],0,gone[1]);if(putS(a)){gone=null;saved();said('Outfit is back.')}};
+$('saved').onclick=e=>{if(e.target.closest('[data-sw],[data-mu],[data-dy=open]'))pk=null;if(rdClick(e)||swClick(e)||muClick(e)||dyClick(e)||pcClick(e)||pkClick(e))return;if(!e.target.closest('[data-del]'))return;const i=e.target.closest('[data-o]').dataset.o,a=getS(),k=a.findIndex(o=>o.id===i);if(k<0)return;if(a[k].r){a[k].h=1;gone=[k,a[k],'h'];if(putS(a)){saved();said(`“${a[k].n}” removed from Saved. It stays in your round history.`);$('sundo').focus()}return}gone=[k,a[k]];a.splice(k,1);if(putS(a)){saved();said(`“${gone[1].n}” removed.`);$('sundo').focus()}};
+$('sundo').onclick=()=>{if(!gone)return;const a=getS();if(gone[2]==='h'){const o=a.find(o=>o.id===gone[1].id);if(o)delete o.h}else a.splice(gone[0],0,gone[1]);if(putS(a)){gone=null;saved();said('Outfit is back.')}};
 // Sync through one unlisted gist on the user's own GitHub. base = what this device last saw online, so only real changes from each side are applied.
 // The wardrobe base is stored together with the wardrobe; the outfit base is nikkiSavedBase
 const GF='nikki-stylist-sync.json',ls=(k,v)=>{try{if(v===undefined)return localStorage[k]||'';v===null?localStorage.removeItem(k):localStorage[k]=v}catch(e){return''}};
 let gkey=ls('nikkiGit'),who='',timer=0,running=false,rerun=false,lastSync=0;
 function later(){if(!gkey)return;clearTimeout(timer);timer=setTimeout(()=>{if(dirty())sync()},3000)}
 const ward=()=>({exp:[...exp],add:[...add],rem:[...rem]}),same=(a,b)=>a.length===b.length&&(b=new Set(b),a.every(x=>b.has(x))),sameW=(a,b)=>['exp','add','rem'].every(k=>same(a[k],b[k]));
-const str=a=>a.map(o=>JSON.stringify(o.r?[o.id,o.n,o.d,o.a,o.r]:[o.id,o.n,o.d,o.a])),sbase=()=>{try{return JSON.parse(ls('nikkiSavedBase')||'null')}catch(e){return null}};
+const str=a=>a.map(o=>JSON.stringify(o.r||o.h?[o.id,o.n,o.d,o.a,o.r||null,o.h?1:0]:[o.id,o.n,o.d,o.a])),sbase=()=>{try{return JSON.parse(ls('nikkiSavedBase')||'null')}catch(e){return null}};
 const dirty=()=>{const b=sbase();return!base||!b||!sameW(ward(),base)||!same(str(getS()),str(b))};
 // Sets: start from online, then apply what changed here since base
 const three=(l,b,o)=>{const L=new Set(l),B=new Set(b),O=new Set(o);l.forEach(x=>B.has(x)||O.add(x));b.forEach(x=>L.has(x)||O.delete(x));return[...O]};
