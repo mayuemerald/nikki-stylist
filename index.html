@@ -54,6 +54,8 @@ let mem={};try{mem=JSON.parse(localStorage.nikki||'{}')}catch(e){}
 let exp=new Set(mem.exp||D.owned),add=new Set(mem.add||[]),rem=new Set(mem.rem||[]),T=mem.T||{a:4,b:-1,g:[],m:0},pins=mem.pins||{},body=mem.body||'auto',base=mem.base||null,lim=42,last=null,mode='imp';
 const save=()=>{try{localStorage.nikki=JSON.stringify({exp:[...exp],add:[...add],rem:[...rem],T,pins,body,base})}catch(e){$('msg').textContent='This browser could not save your changes. Use Save backup.'}later()};
 const own=x=>!rem.has(x.id)&&(add.has(x.id)||x.v.some(i=>exp.has(i)));
+// Versions with 6, 7 or 8 as 4th digit (glow-up looks) never appear in a gongeo.us export: they count as owned when the item is owned
+const vOwn=(x,i)=>!i||exp.has(x.v[i])||'678'.includes(String(x.v[i])[3])&&own(x);
 const set=(x,y)=>{add.delete(x.id);rem.delete(x.id);if(y!==x.v.some(i=>exp.has(i)))(y?add:rem).add(x.id)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pic=i=>`<img alt="" data-i="${i}" data-src="https://cdn.gongeo.us/images/items/${i}.png">`,img=x=>pic(x.v.find(i=>exp.has(i))||x.id);
@@ -109,7 +111,7 @@ const info=x=>[stars(x),ST[x.s]||'No style',...x.l.map(l=>D.tags[l]||l)].join(',
 const top=a=>{const c={};a.forEach(x=>{const k=info(x);c[k]=(c[k]||0)+1});return Object.keys(c).sort((p,q)=>c[q]-c[p])[0]};
 const slot=(a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t),n=I.filter(own).length,mk=I.some(x=>x.t>22&&own(x));
 const look=(x,i)=>x.d[i]?` [${x.d[i]}]`:'';
-const evo=x=>{const e=x.e.map((n,i)=>n&&exp.has(x.v[i+1])?n+look(x,i+1):'').filter(Boolean);return e.length?` | other versions I own: ${e.join('; ')}`:''};
+const evo=x=>{const e=x.e.map((n,i)=>n&&vOwn(x,i+1)?n+look(x,i+1):'').filter(Boolean);return e.length?` | other versions I own: ${e.join('; ')}`:''};
 const full={};I.forEach(x=>{if(x.f)full[x.f]=full[x.f]!==false&&own(x)});
 const kind=(x,c)=>x.v.some(i=>String(i)[3]===c&&exp.has(i));
 // Palettes open in steps: complete outfit, glow-up, first evolution, second evolution
@@ -277,7 +279,7 @@ function vpFill(el){el.dataset.done=1;const p={};el.dataset.vp.split(',').forEac
 const ks=['base',k(23),k(27),k(26)||'lenses/natural',k(25)||'lashes/natural',k(24)||'brows/natural'].filter(Boolean);if(ks.length<=4&&!k(23)&&!k(27)&&!k(26)&&!k(25)&&!k(24)){el.closest('.vcard').remove();return}
 el.style.aspectRatio=h.w+'/'+h.h;el.innerHTML=ks.map(x=>{const e=h.l[x];return e?`<img alt="" src="${vpSrc(h,x)}" style="left:${e[2]*100/h.w}%;top:${e[3]*100/h.h}%;width:${e[4]*100/h.w}%;height:${e[5]*100/h.h}%">`:''}).join('')}).catch(()=>{const c=el.closest('.vcard');if(c)c.remove()})}
 new MutationObserver(()=>document.querySelectorAll('.vport[data-vp]:not([data-done])').forEach(vpFill)).observe(document.documentElement,{childList:true,subtree:true});
-function cards(g){const w=[],cnt={},sl={},RM=rdMap();g.a.forEach(y=>{sl[y.x.t]=(sl[y.x.t]||0)+1;if(y.x.c)cnt[y.x.c]=(cnt[y.x.c]||0)+1;if(!own(y.x))w.push(`${y.n} is not in your wardrobe.`);else if(y.i&&!exp.has(y.x.v[y.i]))w.push(`You do not own the version ${y.n}.`)});
+function cards(g){const w=[],cnt={},sl={},RM=rdMap();g.a.forEach(y=>{sl[y.x.t]=(sl[y.x.t]||0)+1;if(y.x.c)cnt[y.x.c]=(cnt[y.x.c]||0)+1;if(!own(y.x))w.push(`${y.n} is not in your wardrobe.`);else if(!vOwn(y.x,y.i))w.push(`You do not own the version ${y.n}.`)});
 g.miss.forEach(n=>w.push(`“${n}” is not an item I know.`));const sk={};g.a.forEach(y=>{const k=skey(y.x);sk[k]=sk[k]||{t:y.x.t,n:0};sk[k].n++});for(const k in sk)if(sk[k].n>1)w.push(`${sk[k].n} items for ${SL[sk[k].t]}${sgrp({t:sk[k].t,n:''})?' that cannot be worn together':''}.`);if(sl[8]&&(sl[15]||sl[19]))w.push('A dress together with a top or bottom.');if(g.a.some(y=>pants(y.x))&&g.a.some(y=>y.x.t===11&&y.x.d[0]&&!short(y.x)))w.push('Long trousers hide these long socks.');for(const f in cnt)if(cnt[f]>2)w.push(`${cnt[f]} items from ${f}. The limit is 2.`);
 if(g.own)w.splice(0,w.length,...w.filter(m=>/not in your wardrobe|do not own/.test(m)));
 return`${w.length?`<div class="warn"><ul>${w.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${g.own?'':fixHtml(g)}</div>`:''}${[['Outfit',g.a.filter(y=>y.x.t<23)],['Makeup',g.a.filter(y=>y.x.t>22)]].filter(p=>p[1].length).map(([h,l])=>`<h4 class="grp">${h}</h4>${h==='Outfit'?dyTop(g):''}<div class="grid">${h==='Makeup'?vpCard(l):''}${l.sort((a,b)=>BODY.indexOf(a.x.t)-BODY.indexOf(b.x.t)).map(y=>`<div class="card">${pic(y.x.v[y.i])}<div class="st">${SL[y.x.t]}</div><div class="nm">${esc(y.n)}</div><div class="st">${esc(y.x.g)}</div>${(r=>r&&g.src!=='S'+r.o?`<div class="st rdt">Worn in your round “${esc(r.t)}”</div>`:'')(RM.get(y.x.id))}${dyCard(g,y)??(y.dye&&!/^(none|undyed|no|-+|—|–)\.?$/i.test(norm(y.dye))?`<div class="st">Dye: ${esc(y.dye.replace(/\*/g,''))}</div>${palCard(y.dye,g.src[0]==='S'?{j:y.j}:null)}`:'')}<div class="gap"></div>${g.src[0]==='S'&&palOk(y.x)?`<button data-pk="open" data-j="${y.j}" style="margin-bottom:8px" aria-label="${dyed(y.dye)?'Change dye':'Add dye'} ${SL[y.x.t]}: ${esc(y.n)}">${dyed(y.dye)?'Change dye':'Add dye'}</button>`:''}<button data-sw="${y.j}" data-src="${esc(g.src)}" aria-label="Change ${SL[y.x.t]}: ${esc(y.n)}">Change</button></div>${sw&&sw.src===g.src&&sw.j===y.j?swHtml():''}${pk&&'S'+pk.id===g.src&&pk.j===y.j?pkHtml(y):''}`).join('')}</div>`).join('')}`}
@@ -369,7 +371,7 @@ Answer with only this table, with at most 12 words under Why:
 
 ${aiText(c)}`}
 function swRead(text,c){const ok=new Set(c),out=[];for(const l of text.split('\n')){if(!l.includes('|'))continue;const q=l.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim());let k=-1,p=null;
-for(let i=0;i<q.length&&!p;i++){p=(names.get(norm(q[i]))||(i?null:inside(q[i]))||[]).find(z=>ok.has(z.x)&&(!z.i||exp.has(z.x.v[z.i])));if(p)k=i}
+for(let i=0;i<q.length&&!p;i++){p=(names.get(norm(q[i]))||(i?null:inside(q[i]))||[]).find(z=>ok.has(z.x)&&vOwn(z.x,z.i));if(p)k=i}
 if(p&&!out.some(z=>z.x===p.x))out.push({...p,dye:dyed(q[k+1]||''),why:(q[k+2]||'').replace(/\*/g,'')})}return out.slice(0,3)}
 function swHtml(){const b=!!sw.ctl;return`<div class="sw" id="swbox" tabindex="-1" role="group" aria-label="Change ${SL[sw.t]}"><div class="oh"><h4>Change ${SL[sw.t]}</h4><button data-a="close">Close</button></div><div class="mut" id="swst" role="status" style="overflow-wrap:anywhere">${esc(sw.msg)}</div>${sw.old?'<div class="row" style="margin:8px 0 0"><button data-a="undo">Put the old item back</button></div>':''}${sw.opts.length?`<div class="grid">${sw.opts.map((y,i)=>`<div class="card">${pic(y.x.v[y.i])}<div class="nm">${esc(y.n)}</div><div class="st">${esc(y.x.g)}</div>${y.dye?`<div class="st">Dye: ${esc(y.dye)}</div>`:''}<div class="st">${esc(y.why)}</div><div class="gap"></div><button class="main" data-a="use" data-n="${i}" aria-label="Use ${esc(y.n)}">Use this</button></div>`).join('')}</div>`:''}<div class="ask"><label>What should it be like? (optional)<input type="text" id="swish" value="${esc(sw.w)}" placeholder="Darker, with flowers" autocomplete="off"></label>${b?'<button data-a="stop">Stop</button>':'<button data-a="ask">Ask for others</button>'}</div></div>`}
 async function swGo(){const me=sw,o=swGet();if(!o?.y){swEnd();return}
@@ -500,7 +502,7 @@ $('saved').addEventListener('input',e=>{if(e.target.id==='dyw'&&dy)dy.w=e.target
 const free=w=>/\b(from|of)\s+(the\s+)?(same|one|a single)\s+(outfit|set)\b|\b(complete|matching)\s+set\b|\b\d+\s+(items|pieces)\s+(from|of)\b/i.test(w||''),KEEP=[8,15,19,4,0,2];
 const rank=y=>{const i=KEEP.indexOf(y.x.t);return i<0?99:i};let fx=null;
 function plan(g,lim=2){const drop=[],swap=[],seen={},cnt={},has=t=>g.a.some(y=>y.x.t===t);let a=[...g.a].sort((p,q)=>rank(p)-rank(q)||p.j-q.j);
-const mine=y=>own(y.x)&&(!y.i||exp.has(y.x.v[y.i]));
+const mine=y=>own(y.x)&&vOwn(y.x,y.i);
 a=a.sort((p,q)=>mine(q)-mine(p)).filter(y=>{if(seen[skey(y.x)]||has(8)&&[15,19].includes(y.x.t)){drop.push(y);return false}return seen[skey(y.x)]=true}).sort((p,q)=>rank(p)-rank(q)||p.j-q.j);
 const tr=a.some(y=>pants(y.x));
 a.forEach(y=>{const f=y.x.c;if(!mine(y)||tr&&y.x.t===11&&y.x.d[0]&&!short(y.x)||f&&(cnt[f]||0)>=lim)swap.push(y);else if(f)cnt[f]=(cnt[f]||0)+1});
@@ -534,7 +536,7 @@ const text=()=>`${/busy/.test(phase)?phase:'Gemini is replacing the items that b
 phase='';let iv=0,err='';
 try{if(jobs.some(o=>o.need.length)){me.msg=text();looks();iv=setInterval(tick,1000);const rows=(await gem(fixAsk(jobs),c2.signal)).split('\n').filter(l=>l.includes('|')).map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim()));
 for(const o of jobs){const now=[...o.keep];for(const q of o.need){const ok=new Set(fits(now,q.old||{j:-1,x:{t:q.t,id:null}},o.g.src));
-for(const r of rows){if(+(r[0].match(/\d+/)||[0])[0]!==o.k+1||plain(r[1]||'')!==q.t)continue;const z=(names.get(norm(r[2]||''))||inside(r[2]||'')||[]).find(z=>ok.has(z.x)&&(!z.i||exp.has(z.x.v[z.i])));
+for(const r of rows){if(+(r[0].match(/\d+/)||[0])[0]!==o.k+1||plain(r[1]||'')!==q.t)continue;const z=(names.get(norm(r[2]||''))||inside(r[2]||'')||[]).find(z=>ok.has(z.x)&&vOwn(z.x,z.i));
 if(z&&!(KEEP.includes(q.t)&&q.t!==4&&Object.entries(m).some(([a,b])=>b&&b[0]===z.x.id&&+a.split('.')[0]!==o.k))){m[o.k+'.'+q.j]=[z.x.id,z.i,dyed(r[3]||'')];now.push({...z,j:q.j});break}}}}}}
 catch(e){err=c2.signal.aborted?'Stopped.':(ERR[e.message]||ERR.none)+(e.d?` Details: ${e.d}`:'')}
 clearInterval(iv);if(fx===me)me.on=false;if($('ans').value!==v){if(fx===me){fx=null;looks()}return false}
